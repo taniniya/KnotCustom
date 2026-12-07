@@ -141,6 +141,7 @@ public class BrokenFeatureWarning implements BaseHook {
     add(f, o.preventUnsendMessage, UnsendProtector.class);
     add(f, o.spoofVersionUnsendOnly, VersionSpoof.class);
     add(f, o.showProfileTimestamps, ProfileTimestampsHook.class);
+    add(f, o.preventPremiumBlock, PreventPremiumBlockHook.class);
     add(f, o.enableMuteMessage, MuteMessageHook.class);
     add(f, o.highQualityPhoto, ImageQuality.class);
     add(f, o.longVideo, LongVideoHook.class);
@@ -156,17 +157,12 @@ public class BrokenFeatureWarning implements BaseHook {
     add(f, o.removeAds, RemoveAds.class);
     add(f, o.removeHomeRecommendations, RemoveHomeContents.class);
     add(f, o.removeHomeServices, RemoveHomeContents.class);
-    add(f, o.removeTabNews, RemoveTabs.class);
-    add(f, o.removeTabMini, RemoveTabs.class);
-    add(f, o.removeTabCommerce, RemoveTabs.class);
-    add(f, o.removeTabWallet, RemoveTabs.class);
+    add(f, o.hiddenTabs.label(), RemoveTabs.class);
+    add(f, o.removeOpenChatRecommendations, RemoveOpenChatContents.class);
     add(f, o.hideTabText, RemoveTabs.class);
     add(f, o.extendTabClickArea, RemoveTabs.class);
     add(f, o.homeTabType, HomeTabTypeHook.class);
-    add(f, o.removeAiFriendsButton, RemoveHeaderButtons.class);
-    add(f, o.removeOpenChatButton, RemoveHeaderButtons.class);
-    add(f, o.removeCalendarButton, RemoveHeaderButtons.class);
-    add(f, o.removeAlbumButton, RemoveHeaderButtons.class);
+    add(f, o.hiddenHeaderButtons.label(), RemoveHeaderButtons.class);
     add(
         f,
         o.removeSearchBarAgentIButton,
@@ -190,6 +186,7 @@ public class BrokenFeatureWarning implements BaseHook {
     add(f, o.disableCustomRingback, DisableCustomRingbackHook.class);
     add(f, o.useCustomRingtone, CustomRingtoneHook.class);
     add(f, o.silentCallRecording, SilentCallRecordingHook.class);
+    add(f, o.disableIncomingCallInCall, DisableIncomingCallInCallHook.class);
     add(f, o.fixSignatureMismatch, SignatureSpoofHook.class);
     add(f, o.fixDowngradeCrash, RoomDowngradeHook.class);
     return f;

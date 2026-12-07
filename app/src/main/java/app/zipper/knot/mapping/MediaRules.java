@@ -4,12 +4,20 @@ import static app.zipper.knot.mapping.Finder.sig;
 
 import app.zipper.knot.LineVersion;
 import java.lang.reflect.Modifier;
+import java.util.ArrayDeque;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.luckypray.dexkit.query.enums.StringMatchType;
 import org.luckypray.dexkit.query.enums.UsingType;
 import org.luckypray.dexkit.query.matchers.ClassMatcher;
 import org.luckypray.dexkit.query.matchers.FieldMatcher;
 import org.luckypray.dexkit.query.matchers.MethodMatcher;
-import org.luckypray.dexkit.result.FieldData;
+import org.luckypray.dexkit.result.ClassData;
 import org.luckypray.dexkit.result.MethodData;
 
 final class MediaRules {
@@ -17,6 +25,7 @@ final class MediaRules {
   static final Mappings.Section[] SECTIONS = {
     MediaRules::callTone,
     MediaRules::callRecording,
+    MediaRules::callIncoming,
     MediaRules::camera,
     MediaRules::font,
     MediaRules::imageQuality,
@@ -71,18 +80,16 @@ final class MediaRules {
   }
 
   private static void callRecording(Finder f, LineVersion.Config c) {
-    if (f.id("raw", "recording_jp_start") == 0) return;
+    if (!f.hasResource("raw", "recording_jp_start")) return;
 
-    String features = f.classUsing("FEATURE_STATE_SHARE");
-    FieldData stateShare = f.fieldData(features, FieldMatcher.create().name("FEATURE_STATE_SHARE"));
-    if (stateShare != null) {
-      for (MethodData reader : stateShare.getReaders()) {
-        if (reader.isConstructor() && !reader.getClassName().equals(features)) {
-          c.callRecording.stateShareClass = reader.getClassName();
-          break;
-        }
-      }
-    }
+    c.callRecording.stateShareClass =
+        f.classUsing(
+            ClassMatcher.create()
+                .addMethod(
+                    MethodMatcher.create()
+                        .name("<init>")
+                        .addUsingField(FieldMatcher.create().name("FEATURE_STATE_SHARE"))),
+            "modelImpl");
     String share = c.callRecording.stateShareClass;
     // R8 drops the state argument from 26.18.2, leaving a setter for "record" only
     List<MethodData> recordOnly =
@@ -106,10 +113,14 @@ final class MediaRules {
                         MethodMatcher.create().name("getName").returnType("java.lang.String")));
 
     String player =
-        f.classUsingId(
-            MethodMatcher.create().name("<init>").paramTypes("android.content.Context"),
-            "raw",
-            "recording_jp_start");
+        f.classUsing(
+            ClassMatcher.create()
+                .addField(FieldMatcher.create().type("android.media.AudioAttributes"))
+                .addMethod(
+                    MethodMatcher.create().name("<init>").paramTypes("android.content.Context")),
+            "TW",
+            "TH",
+            "JP");
     if (player.isEmpty()) return;
     c.callRecording.voiceGuideClass =
         f.clsIn(
@@ -126,6 +137,105 @@ final class MediaRules {
     }
   }
 
+  private static void callIncoming(Finder f, LineVersion.Config c) {
+    String manager = f.classUsing("_key_voip_state_");
+    if (!manager.isEmpty()) {
+      c.callIncoming.stateObserverClass =
+          f.clsIn(
+              Finder.packageOf(manager),
+              ClassMatcher.create()
+                  .className(manager + "$", StringMatchType.StartsWith)
+                  .addInterface(c.kotlin.function2Class));
+      c.callIncoming.stateObserverMethod =
+          f.method(
+              c.callIncoming.stateObserverClass,
+              sig("java.lang.Object", "java.lang.Object", "java.lang.Object"));
+    }
+
+    String connected = f.classUsing("Connected(callId=", ", service=", ", isVideo=");
+    c.callIncoming.connectingStateClass =
+        f.classUsing("Connecting(callId=", ", service=", ", isVideo=");
+    c.callIncoming.connectedStateClass = connected;
+    c.callIncoming.idleStateClass = resolveIdleStateClass(f, manager, connected);
+
+    String receiveCall = f.classUsing("common.receive-call");
+    resolveVoipSetting(f, c, receiveCall);
+  }
+
+  private static String resolveIdleStateClass(Finder f, String manager, String connected) {
+    String stateBase = Finder.outer(connected);
+    MethodData init = f.initializer(manager);
+    if (stateBase.isEmpty() || init == null) return "";
+
+    String match = "";
+    for (String owner : Finder.fieldOwners(init)) {
+      if (owner.equals(manager) || owner.equals(connected)) continue;
+      if (!stateBase.equals(f.superOf(owner))) continue;
+      if (!match.isEmpty()) return "";
+      match = owner;
+    }
+    return match;
+  }
+
+  private static void resolveVoipSetting(Finder f, LineVersion.Config c, String receiveCall) {
+    ClassData root = f.classData(receiveCall);
+    if (root == null) return;
+
+    Map<String, MethodData> setters = new LinkedHashMap<>();
+    for (MethodData m : root.getMethods()) {
+      for (MethodData callee : m.getInvokes()) {
+        if (callee.isMethod()
+            && "boolean".equals(callee.getReturnTypeName())
+            && callee.getParamTypeNames().equals(Collections.singletonList("boolean"))) {
+          setters.putIfAbsent(callee.getClassName() + "#" + callee.getName(), callee);
+        }
+      }
+    }
+    if (setters.size() != 1) return;
+
+    MethodData setter = setters.values().iterator().next();
+    String iface = setter.getClassName();
+    c.callIncoming.voipSettingInterfaceClass = iface;
+    c.callIncoming.methodSetAllowVoiceCall = setter.getName();
+    c.callIncoming.voipSettingKeyField =
+        f.field(iface, FieldMatcher.create().modifiers(Modifier.STATIC));
+
+    String pkg = Finder.packageOf(receiveCall);
+    Set<String> visited = new HashSet<>();
+    Deque<String> queue = new ArrayDeque<>();
+    Deque<Integer> depths = new ArrayDeque<>();
+    visited.add(receiveCall);
+    queue.add(receiveCall);
+    depths.add(0);
+
+    Map<String, MethodData> getters = new LinkedHashMap<>();
+    while (!queue.isEmpty()) {
+      String clsName = queue.removeFirst();
+      int depth = depths.removeFirst();
+      ClassData clsData = f.classData(clsName);
+      if (clsData == null) continue;
+      for (MethodData m : clsData.getMethods()) {
+        for (MethodData callee : m.getInvokes()) {
+          if (callee.isMethod()
+              && iface.equals(callee.getClassName())
+              && callee.getParamCount() == 0
+              && "boolean".equals(callee.getReturnTypeName())) {
+            getters.putIfAbsent(callee.getClassName() + "#" + callee.getName(), callee);
+          } else if (depth < 3 && callee.isConstructor()) {
+            String inner = callee.getClassName();
+            if (Finder.packageOf(inner).equals(pkg) && visited.add(inner)) {
+              queue.addLast(inner);
+              depths.addLast(depth + 1);
+            }
+          }
+        }
+      }
+    }
+    if (getters.size() == 1) {
+      c.callIncoming.methodIsAllowVoiceCall = getters.values().iterator().next().getName();
+    }
+  }
+
   private static void camera(Finder f, LineVersion.Config c) {
     c.camera.cameraModuleClass = f.classUsing("nelo_enable");
     String module = c.camera.cameraModuleClass;
@@ -134,20 +244,20 @@ final class MediaRules {
         ClassMatcher.create().addMethod(sig("java.lang.Object")).addMethod(sig("boolean"));
     c.camera.methodUseExternalCamera = f.getter(module, f.ctorField(module, 2, lazy));
 
-    c.camera.cameraLauncherClass =
-        f.classUsingIdIn("com.linecorp.line.media.picker", "string", "gallery_camera_error_access");
-    c.camera.methodLaunchCamera =
-        f.method(
+    c.camera.launchSourceClass = f.classUsing("PROFILE_FOR_SETTING");
+    c.camera.cameraLauncherClass = Finder.outer(c.camera.launchSourceClass);
+    MethodData launch =
+        f.methodData(
             c.camera.cameraLauncherClass,
             MethodMatcher.create().addUsingField(FieldMatcher.create().name("URL_SCHEME")));
-    c.camera.launchModeClass =
-        f.paramType(c.camera.cameraLauncherClass, c.camera.methodLaunchCamera, 1);
+    c.camera.methodLaunchCamera = Finder.name(launch);
+    // 26.19.0 inlines the 5-arg overload into the 3-arg (Activity, callback, source) wrapper
+    List<String> launchParams = Finder.params(launch);
     c.camera.launchCallbackClass =
-        f.paramType(c.camera.cameraLauncherClass, c.camera.methodLaunchCamera, 3);
-    c.camera.launchSourceClass = f.classUsing("PROFILE_FOR_SETTING");
+        launchParams.size() == 3 ? Finder.at(launchParams, 1) : Finder.at(launchParams, 3);
     c.camera.captureChoiceClass =
-        f.clsIn(
-            "com.linecorp.line.media.picker",
+        f.classAmong(
+            Finder.constructs(launch),
             ClassMatcher.create()
                 .addMethod(
                     MethodMatcher.create()
@@ -158,15 +268,11 @@ final class MediaRules {
                             c.camera.launchSourceClass)));
 
     c.camera.captureChooserClass =
-        Finder.declaring(
-            f.methodDataIn(
-                Finder.packageOf(f.classUsing("orientationBaseDirectionTransformer")),
-                MethodMatcher.create()
-                    .modifiers(Modifier.STATIC)
-                    .paramTypes("android.content.Context", null)
-                    .usingNumbers(
-                        f.id("string", "chathistory_attach_dialog_label_camera"),
-                        f.id("string", "chathistory_attach_dialog_label_movie_camera"))));
+        f.classAmong(
+            Finder.invokedClasses(launch),
+            ClassMatcher.create()
+                .addMethod(
+                    sig("void", "android.content.Context", null).modifiers(Modifier.STATIC)));
     c.camera.methodShowCaptureChooser =
         f.staticMethodOf(c.camera.captureChooserClass, "void", "android.content.Context", null);
   }
@@ -215,7 +321,11 @@ final class MediaRules {
                 .anyOf(FieldMatcher.create().type("long"), FieldMatcher.create().type("int")));
     c.media.mediaPickerParamsClass = f.classUsing(", isPopupErrorToastOriginalOption=");
     c.media.fieldMediaPickerMaxVideoDuration =
-        f.ctorField(c.media.mediaPickerParamsClass, 73, "long");
+        f.field(
+            c.media.mediaPickerParamsClass,
+            FieldMatcher.create()
+                .type("long")
+                .addNoneOf(FieldMatcher.create().modifiers(Modifier.FINAL)));
 
     c.media.selectionValidatorClass =
         f.classUsing("\n     applyTrimmingData:\n     startPointInUs : ");
@@ -246,10 +356,8 @@ final class MediaRules {
   }
 
   private static void videoDuration(Finder f, LineVersion.Config c) {
-    // The chat's dependency module provides it
     c.media.videoDurationCheckClass =
-        f.returnTypeWhere(
-            f.classUsing("maybeRequestPayAndBankRegistrationCheck"),
+        f.classUsing(
             ClassMatcher.create()
                 .addMethod(
                     MethodMatcher.create().name("<init>").paramTypes("android.content.Context"))
@@ -258,7 +366,10 @@ final class MediaRules {
                         .addUsingField(
                             FieldMatcher.create().name("EXCEED_DURATION"), UsingType.Read)
                         .addUsingField(
-                            FieldMatcher.create().name("EXCEED_FILE_SIZE"), UsingType.Read)));
+                            FieldMatcher.create().name("EXCEED_FILE_SIZE"), UsingType.Read)),
+            "url",
+            "length",
+            "fileSize");
     String check = c.media.videoDurationCheckClass;
     c.media.videoDurationCheckMethod =
         f.method(check, MethodMatcher.create().usingEqStrings("fileSize"));

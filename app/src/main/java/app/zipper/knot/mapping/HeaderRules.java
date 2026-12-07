@@ -20,6 +20,7 @@ final class HeaderRules {
     HeaderRules::chatHeader,
     HeaderRules::talkTab,
     HeaderRules::home,
+    HeaderRules::openChat,
     HeaderRules::ads,
     HeaderRules::agentI
   };
@@ -58,6 +59,13 @@ final class HeaderRules {
             helper,
             "jp.naver.line.android.common.view.header.HeaderButton",
             c.main.headerButtonTypeClass);
+    c.main.methodSetHeaderButtonImage =
+        f.methodOf(
+            helper,
+            "jp.naver.line.android.common.view.header.HeaderButton",
+            c.main.headerButtonTypeClass,
+            "int",
+            "boolean");
     c.main.methodSetHeaderButtonVisibility =
         f.method(
             helper,
@@ -132,37 +140,33 @@ final class HeaderRules {
     c.home26NavIcon.agentDrawableId = f.id("drawable", "home26_navi_top_agent");
     c.home26NavIcon.settingsDrawableId = f.id("drawable", "navi_top_setting");
     String subTabs = Finder.packageOf(f.classUsing("UnselectedSubTabButtonScope"));
-    // The renderer's class also builds the NEW badge
-    c.home26NavIcon.rendererClass =
-        Finder.declaring(
-            f.creatorIn(
-                subTabs,
-                f.classUsingIdIn(subTabs, "drawable", "grand_ui_top_navigation_badge_new")));
     // (drawableId, text, onClick, modifier, ..., composer, changed, defaults)
-    c.home26NavIcon.rendererMethod =
-        f.staticMethodOf(
-            c.home26NavIcon.rendererClass,
-            "void",
-            "int",
-            "java.lang.String",
-            c.kotlin.function0Class,
-            null,
-            null,
-            null,
-            null,
-            c.compose.composerClass,
-            "int",
-            "int");
+    MethodData renderer =
+        f.methodDataIn(
+            subTabs,
+            sig(
+                    "void",
+                    "int",
+                    "java.lang.String",
+                    c.kotlin.function0Class,
+                    null,
+                    null,
+                    null,
+                    null,
+                    c.compose.composerClass,
+                    "int",
+                    "int")
+                .modifiers(Modifier.STATIC));
+    c.home26NavIcon.rendererClass = Finder.declaring(renderer);
+    c.home26NavIcon.rendererMethod = Finder.name(renderer);
 
     c.homeTab.mainTabEnumClass = f.classUsing("commercetwtab", "chatlist");
-    c.homeTab.tabListProviderClass =
-        f.clsIn(
+    MethodData buildTabList =
+        f.methodDataIn(
             Finder.packageOf(f.classUsing("NEW_SQUARE_JOIN_REQUEST")),
-            ClassMatcher.create().addMethod(sig("int", c.homeTab.mainTabEnumClass)));
-    c.homeTab.methodBuildTabList =
-        f.method(
-            c.homeTab.tabListProviderClass,
-            MethodMatcher.create().addUsingField(FieldMatcher.create().name("LIMITED_NETWORK")));
+            sig("java.util.List").addUsingField(FieldMatcher.create().name("LIMITED_NETWORK")));
+    c.homeTab.tabListProviderClass = Finder.declaring(buildTabList);
+    c.homeTab.methodBuildTabList = Finder.name(buildTabList);
   }
 
   // HomeTabConfiguration and ChatTabConfiguration each have their own isAdRcEnabled
@@ -200,7 +204,10 @@ final class HeaderRules {
   private static void agentI(Finder f, LineVersion.Config c) {
     c.agentIInChat.toggleComposableClass =
         f.classUsingId(
-            MethodMatcher.create().modifiers(Modifier.STATIC).returnType("void").paramCount(5),
+            MethodMatcher.create()
+                .modifiers(Modifier.STATIC)
+                .returnType("void")
+                .paramTypes("int", null, null, null, "boolean"),
             "string",
             "chat_agentiinchat_toggle_hideagentiinchat");
 
@@ -305,5 +312,34 @@ final class HeaderRules {
             MethodMatcher.create().addUsingField(FieldMatcher.create().name("AI_BUTTON")));
     c.searchBarAgentI.talkVisibleMethod =
         f.method(c.talkTabHeader.chatTabHeaderStateClass, sig("boolean").usingNumbers(0, 1));
+  }
+
+  private static void openChat(Finder f, LineVersion.Config c) {
+    c.openChat.seeMoreButtonClass = f.classUsing("onSeeMoreChatsClicked()V");
+    c.openChat.methodSeeMoreButton =
+        f.method(
+            c.openChat.seeMoreButtonClass,
+            MethodMatcher.create().usingEqStrings("onSeeMoreChatsClicked()V"));
+
+    c.openChat.chatListStateClass =
+        f.clsIn(
+            Finder.packageOf(c.openChat.seeMoreButtonClass),
+            ClassMatcher.create()
+                .fieldCount(5)
+                .addMethod(
+                    MethodMatcher.create()
+                        .name("<init>")
+                        .paramCount(0)
+                        .addUsingField(
+                            FieldMatcher.create().declaredClass("java.lang.Boolean").name("FALSE")))
+                .addMethod(sig("boolean")));
+    c.openChat.methodIsExpanded = f.methodOf(c.openChat.chatListStateClass, "boolean");
+
+    c.openChat.floatingSeeLessClass = f.classUsing("onSeeLessFromFloatingButtonClicked()V");
+    c.openChat.methodFloatingSeeLess =
+        f.method(
+            c.openChat.floatingSeeLessClass,
+            sig("void", "boolean", null, null, c.compose.composerClass, "int")
+                .modifiers(Modifier.STATIC));
   }
 }

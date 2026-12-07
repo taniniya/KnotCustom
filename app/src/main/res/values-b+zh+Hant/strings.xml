@@ -19,8 +19,11 @@
     <string name="settings_yes">是</string>
     <string name="settings_cancel">取消</string>
     <string name="common_close">關閉</string>
+    <string name="common_ok">確定</string>
+    <string name="settings_save_failed">無法儲存設定。</string>
     <string name="settings_path_picker_hint">請選擇儲存位置</string>
     <string name="settings_search_hint">搜尋設定…</string>
+    <string name="settings_search_empty">找不到相符的設定</string>
     <!-- Categories -->
     <string name="cat_privacy">隱私</string>
     <string name="cat_chat">聊天</string>
@@ -34,14 +37,13 @@
     <string name="sec_privacy_read">已讀</string>
     <string name="sec_privacy_chat_list">聊天列表</string>
     <string name="sec_privacy_message">訊息</string>
-    <string name="sec_privacy_profile">個人檔案</string>
+    <string name="sec_privacy_profile_friends">個人檔案與好友</string>
     <string name="sec_chat_send">傳送</string>
     <string name="sec_chat_camera">相機</string>
     <string name="sec_chat_search">搜尋</string>
     <string name="sec_chat_room">聊天室</string>
     <string name="sec_ads_home">廣告與主頁</string>
-    <string name="sec_tabs">分頁</string>
-    <string name="sec_header_btn">標題列按鈕</string>
+    <string name="sec_tabs_header">分頁與標題列</string>
     <string name="sec_ai">AI</string>
     <string name="sec_font">字型</string>
     <string name="sec_theme">主題</string>
@@ -62,6 +64,7 @@
     <string name="restart_later">稍後</string>
     <string name="release_notes_open">在GitHub上檢視</string>
     <string name="warn_storage_unset">⚠ Knot：尚未設定儲存位置。請點擊此處進行設定。</string>
+    <string name="warn_storage_permission_lost">⚠ Knot：已設定資料夾的儲存空間權限已失效。請點擊此處重新設定。</string>
     <string name="unsupported_version_msg">不支援此版本的LINE。</string>
     <string name="broken_features_title">部分功能將無法運作</string>
     <string name="broken_features_msg">在LINE %1$s 中找不到下列功能的Hook位置，因此將無法運作：</string>
@@ -96,12 +99,19 @@
     <string name="read_users_count">%1$d 人已讀</string>
     <string name="read_users_setting_hint">在 Knot 設定中開啟「記錄已讀記錄」後，才會開始記錄之後的已讀者。</string>
     <string name="read_history_collapse">收合 ▲</string>
+    <string name="read_receipt_sheet_title">已讀(%1$d)</string>
+    <string name="read_receipt_sheet_empty">目前沒有已讀成員</string>
     <!-- Message type placeholders -->
     <string name="msg_sticker">[貼圖]</string>
+    <string name="msg_combination_sticker">[排列貼圖]</string>
     <string name="msg_image">[照片]</string>
     <string name="msg_video">[影片]</string>
+    <string name="msg_audio">[語音訊息]</string>
     <string name="msg_file">[檔案]</string>
     <string name="msg_location">[位置資訊]</string>
+    <string name="msg_contact">[聯絡資訊]</string>
+    <string name="msg_album">[相簿]</string>
+    <string name="msg_post">[貼文]</string>
     <!-- Privacy options -->
     <string name="opt_prevent_mark_as_read_label">在加號選單中加入「避免已讀」</string>
     <string name="opt_prevent_mark_as_read_desc">可從聊天分頁右上角的「+」選單開關避免已讀功能。開啟後會一併顯示「傳送後標示已讀」與「表情貼回應後標示已讀」選項。</string>
@@ -125,6 +135,8 @@
     <string name="profile_ts_dialog_title">個人檔案資訊</string>
     <string name="profile_ts_copy_mid">複製MID</string>
     <string name="profile_ts_mid_copied">已複製MID</string>
+    <string name="opt_prevent_premium_block_label">防止因進階封鎖移除好友</string>
+    <string name="opt_prevent_premium_block_desc">即使對方使用進階封鎖，也會阻擋對方從你的好友名單中消失，並透過通知提醒你。</string>
     <!-- Chat options -->
     <string name="opt_high_quality_photo_label">提升照片傳送品質</string>
     <string name="opt_high_quality_photo_desc">略過傳送照片時的自動壓縮與縮放，以最高品質傳送。品質比LINE設定中的「高畫質」更好。</string>
@@ -166,14 +178,15 @@
     <string name="opt_remove_home_recommendations_desc">隱藏主頁畫面（含HOME26）中顯示的推薦內容與動態。</string>
     <string name="opt_remove_home_services_label">隱藏主頁的服務清單</string>
     <string name="opt_remove_home_services_desc">隱藏主頁畫面中顯示的服務清單。</string>
-    <string name="opt_remove_tab_news_label">隱藏新聞／通話分頁</string>
-    <string name="opt_remove_tab_news_desc">隱藏下方的新聞／通話分頁。</string>
-    <string name="opt_remove_tab_mini_label">隱藏應用程式分頁</string>
-    <string name="opt_remove_tab_mini_desc">隱藏下方的應用程式分頁。</string>
-    <string name="opt_remove_tab_commerce_label">隱藏購物分頁</string>
-    <string name="opt_remove_tab_commerce_desc">隱藏下方的購物分頁。</string>
-    <string name="opt_remove_tab_wallet_label">隱藏錢包分頁</string>
-    <string name="opt_remove_tab_wallet_desc">隱藏下方的錢包分頁。</string>
+    <string name="opt_hide_tabs_label">隱藏下方分頁</string>
+    <string name="opt_hide_tabs_desc">選擇要從下方列隱藏的分頁。</string>
+    <string name="tab_news">新聞／通話</string>
+    <string name="tab_mini">應用程式</string>
+    <string name="tab_commerce">購物</string>
+    <string name="tab_wallet">錢包</string>
+    <string name="tab_open_chat">OpenChat</string>
+    <string name="opt_remove_open_chat_recommendations_label">隱藏OpenChat分頁的推薦內容</string>
+    <string name="opt_remove_open_chat_recommendations_desc">隱藏OpenChat分頁中的橫幅、熱門排行、分類與直播等非聊天內容，只保留已加入的社群。</string>
     <string name="opt_extend_tab_click_area_label">擴大分頁的點擊範圍</string>
     <string name="opt_extend_tab_click_area_desc">擴大下方分頁的感應範圍，讓分頁更容易點擊。</string>
     <string name="opt_hide_tab_text_label">隱藏分頁標籤</string>
@@ -181,26 +194,25 @@
     <string name="opt_home_tab_type_label">變更主頁的版面</string>
     <string name="opt_home_tab_type_desc">變更主頁分頁的類型。若要恢復為傳統主頁，請選擇\"HOME\"。</string>
     <string name="home_type_default">預設</string>
-    <string name="opt_remove_ai_friends_button_label">隱藏AI Friends按鈕</string>
-    <string name="opt_remove_ai_friends_button_desc">隱藏聊天分頁右上角的「AI Friends」按鈕。</string>
+    <string name="opt_hide_header_buttons_label">隱藏標題列按鈕</string>
+    <string name="opt_hide_header_buttons_desc">選擇要從聊天分頁右上角隱藏的按鈕。</string>
+    <string name="header_btn_open_chat">OpenChat</string>
+    <string name="header_btn_calendar">行事曆</string>
+    <string name="header_btn_album">相簿（副裝置用）</string>
     <string name="opt_remove_search_bar_agent_i_button_label">隱藏Agent i相關按鈕</string>
     <string name="opt_remove_search_bar_agent_i_button_desc">一併隱藏各分頁的「Agent i」按鈕，以及聊天室「+」選單中的「顯示聊天室的Agent i」開關。</string>
-    <string name="opt_remove_open_chat_button_label">隱藏OpenChat按鈕</string>
-    <string name="opt_remove_open_chat_button_desc">隱藏聊天分頁右上角的「OpenChat」按鈕。</string>
-    <string name="opt_remove_calendar_button_label">隱藏行事曆按鈕</string>
-    <string name="opt_remove_calendar_button_desc">隱藏聊天分頁右上角的「行事曆」按鈕。</string>
-    <string name="opt_remove_album_button_label">隱藏相簿按鈕（副裝置用）</string>
-    <string name="opt_remove_album_button_desc">隱藏副裝置聊天分頁右上角顯示的「相簿」按鈕。</string>
     <string name="opt_use_custom_font_label">啟用自訂字型</string>
     <string name="opt_use_custom_font_desc">將選取的字型檔套用至整個應用程式。需要重新啟動應用程式才會生效。</string>
     <string name="opt_custom_font_path_label">選擇字型檔</string>
     <string name="opt_custom_font_path_desc">選擇要使用的字型檔（.ttf / .otf）。</string>
     <string name="file_choose_other">選擇其他檔案</string>
     <string name="file_clear">刪除</string>
+    <string name="file_picker_unavailable">無法開啟檔案選擇器。</string>
+    <string name="file_import_failed">無法匯入選取的檔案。</string>
     <string name="opt_use_amoled_theme_label">套用AMOLED主題</string>
-    <string name="opt_use_amoled_theme_desc">套用AMOLED主題。必須關閉\"深色模式時套用「黑色」主題\"。選單與對話框也會套用AMOLED的配色。</string>
+    <string name="opt_use_amoled_theme_desc">套用AMOLED主題。必須關閉『深色模式時套用「黑色」主題』。選單與對話框也會套用AMOLED的配色。</string>
     <string name="opt_force_dark_mode_ui_label">套用主題時仍維持深色介面</string>
-    <string name="opt_force_dark_mode_ui_desc">將套用主題時會變成淺色的長按選單與對話框固定為深色，不受\"深色模式時套用「黑色」主題\"設定影響。啟用「套用AMOLED主題」時已包含此功能，因此無須開啟。</string>
+    <string name="opt_force_dark_mode_ui_desc">將套用主題時會變成淺色的長按選單與對話框固定為深色，不受『深色模式時套用「黑色」主題』設定影響。啟用「套用AMOLED主題」時已包含此功能，因此無須開啟。</string>
     <string name="opt_show_theme_on_sub_device_label">在副裝置顯示主題項目</string>
     <string name="opt_show_theme_on_sub_device_desc">顯示以副裝置登入時會被LINE隱藏的「主題」項目。※無法開啟主題小舖，請在主要裝置上購買。</string>
     <!-- Notification options -->
@@ -236,6 +248,8 @@
     <string name="opt_custom_ringtone_path_desc">選擇要作為鈴聲的音訊檔。</string>
     <string name="opt_silent_call_recording_label">通話錄音靜音與通知停用</string>
     <string name="opt_silent_call_recording_desc">在通話錄音時，停用對方的錄音中通知與畫面提示，以及錄音開始和結束時的語音提示。※僅支援LINE 26.16.0以上版本。</string>
+    <string name="opt_disable_incoming_call_in_call_label">通話中關閉語音通話功能</string>
+    <string name="opt_disable_incoming_call_in_call_desc">在通話期間自動關閉LINE的「語音通話功能」，並在通話結束後自動恢復。若通話前原本就已關閉，則不會變更。</string>
     <string name="ringtone_editor_title">鈴聲</string>
     <string name="ringtone_editor_unsupported">無法使用此音訊檔。</string>
     <string name="ringtone_editor_save">儲存</string>
@@ -251,6 +265,7 @@
     <string name="opt_debug_menu_desc">搖動裝置即可開啟偵錯選單，查看記錄檔與 Hook 狀態。</string>
     <!-- Storage / backup rows -->
     <string name="desc_path_row">選擇模組用來存放設定檔等資料的目錄。</string>
+    <string name="desc_path_permission_lost">此資料夾的儲存空間權限已失效。請點擊以重新選擇資料夾。</string>
     <string name="desc_reset_row">將所有模組設定恢復為預設狀態。</string>
     <string name="opt_backup_label">備份聊天記錄</string>
     <string name="opt_backup_desc">將目前的聊天記錄備份至儲存位置。</string>
@@ -266,6 +281,9 @@
     </plurals>
     <!-- Notifications / tooltips -->
     <string name="reaction_notif_title">%1$s對以下訊息做出了表情貼回應</string>
+    <string name="premium_block_notif_channel">進階封鎖防護</string>
+    <string name="premium_block_notif_title">已阻擋進階封鎖</string>
+    <string name="premium_block_notif_body">已阻擋 %1$s 透過進階封鎖將自己從你的好友名單中移除</string>
     <string name="tooltip_settings_long_press">長按即可開啟Knot的設定</string>
     <string name="tooltip_search_by_member">點擊以依成員篩選</string>
     <string name="search_by_member_title">依成員篩選</string>

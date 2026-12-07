@@ -23,8 +23,11 @@
     <string name="settings_yes">Yes</string>
     <string name="settings_cancel">Cancel</string>
     <string name="common_close">Close</string>
+    <string name="common_ok">OK</string>
+    <string name="settings_save_failed">Could not save setting.</string>
     <string name="settings_path_picker_hint">Select a storage location</string>
     <string name="settings_search_hint">Search settings…</string>
+    <string name="settings_search_empty">No matching settings</string>
 
     <!-- Categories -->
     <string name="cat_privacy">Privacy</string>
@@ -40,14 +43,13 @@
     <string name="sec_privacy_read">Read receipts</string>
     <string name="sec_privacy_chat_list">Chat list</string>
     <string name="sec_privacy_message">Messages</string>
-    <string name="sec_privacy_profile">Profile</string>
+    <string name="sec_privacy_profile_friends">Profile and Friends</string>
     <string name="sec_chat_send">Sending</string>
     <string name="sec_chat_camera">Camera</string>
     <string name="sec_chat_search">Search</string>
     <string name="sec_chat_room">Chat room</string>
     <string name="sec_ads_home">Ads and Home</string>
-    <string name="sec_tabs">Tabs</string>
-    <string name="sec_header_btn">Header buttons</string>
+    <string name="sec_tabs_header">Tabs and header</string>
     <string name="sec_ai">AI</string>
     <string name="sec_font">Font</string>
     <string name="sec_theme">Theme</string>
@@ -69,6 +71,7 @@
     <string name="restart_later">Later</string>
     <string name="release_notes_open">View on GitHub</string>
     <string name="warn_storage_unset">⚠ Knot: no storage location is set. Tap here to choose one.</string>
+    <string name="warn_storage_permission_lost">⚠ Knot: storage permission for the selected folder was lost. Tap here to select it again.</string>
     <string name="unsupported_version_title" translatable="false">Knot: Unsupported Version</string>
     <string name="unsupported_version_msg">This version of LINE is not supported.</string>
     <string name="broken_features_title">Some features will not work</string>
@@ -107,13 +110,20 @@
     <string name="read_users_count">%1$d read</string>
     <string name="read_users_setting_hint">Turn on \"Record read history\" in Knot\'s settings to record readers from now on.</string>
     <string name="read_history_collapse">Collapse ▲</string>
+    <string name="read_receipt_sheet_title">Read (%1$d)</string>
+    <string name="read_receipt_sheet_empty">No one has read this message yet</string>
 
     <!-- Message type placeholders -->
     <string name="msg_sticker">[Sticker]</string>
+    <string name="msg_combination_sticker">[Arranged sticker]</string>
     <string name="msg_image">[Photo]</string>
     <string name="msg_video">[Video]</string>
+    <string name="msg_audio">[Voice message]</string>
     <string name="msg_file">[File]</string>
     <string name="msg_location">[Location]</string>
+    <string name="msg_contact">[Contact]</string>
+    <string name="msg_album">[Album]</string>
+    <string name="msg_post">[Post]</string>
 
     <!-- Privacy options -->
     <string name="opt_prevent_mark_as_read_label">Add \"Read avoidance\" to the plus menu</string>
@@ -143,6 +153,8 @@
     <string name="profile_ts_mid" translatable="false">MID</string>
     <string name="profile_ts_copy_mid">Copy MID</string>
     <string name="profile_ts_mid_copied">MID copied</string>
+    <string name="opt_prevent_premium_block_label">Prevent friend removal by Premium Block</string>
+    <string name="opt_prevent_premium_block_desc">Blocks others from hiding themselves from your friend list via Premium Block and notifies you when it happens.</string>
 
     <!-- Chat options -->
     <string name="opt_high_quality_photo_label">Improve photo send quality</string>
@@ -190,14 +202,15 @@
     <string name="opt_remove_home_recommendations_desc">Hides the recommended content and feed shown on the Home screen (including HOME26).</string>
     <string name="opt_remove_home_services_label">Hide the Home service list</string>
     <string name="opt_remove_home_services_desc">Hides the service list shown on the Home screen.</string>
-    <string name="opt_remove_tab_news_label">Hide the News/Calls tab</string>
-    <string name="opt_remove_tab_news_desc">Hides the News/Calls tab in the bottom bar.</string>
-    <string name="opt_remove_tab_mini_label">Hide the Apps tab</string>
-    <string name="opt_remove_tab_mini_desc">Hides the Apps tab in the bottom bar.</string>
-    <string name="opt_remove_tab_commerce_label">Hide the Shopping tab</string>
-    <string name="opt_remove_tab_commerce_desc">Hides the Shopping tab in the bottom bar.</string>
-    <string name="opt_remove_tab_wallet_label">Hide the Wallet tab</string>
-    <string name="opt_remove_tab_wallet_desc">Hides the Wallet tab in the bottom bar.</string>
+    <string name="opt_hide_tabs_label">Hide bottom tabs</string>
+    <string name="opt_hide_tabs_desc">Choose which tabs to hide from the bottom bar.</string>
+    <string name="tab_news">News/Calls</string>
+    <string name="tab_mini">Apps</string>
+    <string name="tab_commerce">Shopping</string>
+    <string name="tab_wallet">Wallet</string>
+    <string name="tab_open_chat">OpenChat</string>
+    <string name="opt_remove_open_chat_recommendations_label">Hide OpenChat tab recommendations</string>
+    <string name="opt_remove_open_chat_recommendations_desc">Hides banners, trending lists, categories, live talks, and other non-chat sections in the OpenChat tab, keeping only your joined OpenChats.</string>
     <string name="opt_extend_tab_click_area_label">Extend the tab tap area</string>
     <string name="opt_extend_tab_click_area_desc">Widens the touch target of the bottom tabs so they are easier to hit.</string>
     <string name="opt_hide_tab_text_label">Hide tab labels</string>
@@ -206,16 +219,14 @@
     <string name="opt_home_tab_type_desc">Changes which Home tab variant is used. Choose \"HOME\" to go back to the classic Home screen.</string>
     <string name="home_type_default">Default</string>
 
-    <string name="opt_remove_ai_friends_button_label">Hide the AI Friends button</string>
-    <string name="opt_remove_ai_friends_button_desc">Hides the \"AI Friends\" button at the top right of the Chats tab.</string>
+    <string name="opt_hide_header_buttons_label">Hide header buttons</string>
+    <string name="opt_hide_header_buttons_desc">Choose which buttons to hide at the top right of the Chats tab.</string>
+    <string name="header_btn_ai_friends" translatable="false">AI Friends</string>
+    <string name="header_btn_open_chat">OpenChat</string>
+    <string name="header_btn_calendar">Calendar</string>
+    <string name="header_btn_album">Album (sub-devices)</string>
     <string name="opt_remove_search_bar_agent_i_button_label">Hide Agent i buttons</string>
     <string name="opt_remove_search_bar_agent_i_button_desc">Hides the \"Agent i\" button on every tab together with the \"Show Agent i in chat rooms\" toggle in the chat room \"+\" menu.</string>
-    <string name="opt_remove_open_chat_button_label">Hide the OpenChat button</string>
-    <string name="opt_remove_open_chat_button_desc">Hides the \"OpenChat\" button at the top right of the Chats tab.</string>
-    <string name="opt_remove_calendar_button_label">Hide the Calendar button</string>
-    <string name="opt_remove_calendar_button_desc">Hides the \"Calendar\" button at the top right of the Chats tab.</string>
-    <string name="opt_remove_album_button_label">Hide the Album button (sub-devices)</string>
-    <string name="opt_remove_album_button_desc">Hides the \"Album\" button shown at the top right of the Chats tab on sub-devices.</string>
 
     <string name="opt_use_custom_font_label">Enable a custom font</string>
     <string name="opt_use_custom_font_desc">Applies the selected font file across the whole app. Restart the app for it to take effect.</string>
@@ -223,6 +234,8 @@
     <string name="opt_custom_font_path_desc">Choose the font file (.ttf / .otf) to use.</string>
     <string name="file_choose_other">Choose another file</string>
     <string name="file_clear">Delete</string>
+    <string name="file_picker_unavailable">Could not open the file picker.</string>
+    <string name="file_import_failed">Could not import the selected file.</string>
 
     <string name="opt_use_amoled_theme_label">Apply the AMOLED theme</string>
     <string name="opt_use_amoled_theme_desc">Applies the AMOLED theme. You have to turn off \"Apply the Black theme in dark mode\". Menus and dialogs are matched to the AMOLED palette as well.</string>
@@ -271,6 +284,8 @@
     <string name="opt_custom_ringtone_path_desc">Choose the audio file to use as the ringtone.</string>
     <string name="opt_silent_call_recording_label">Silent call recording</string>
     <string name="opt_silent_call_recording_desc">Disables notifying the other party, onscreen recording indicators, and audio announcements when recording a call. Note: requires LINE 26.16.0 or later.</string>
+    <string name="opt_disable_incoming_call_in_call_label">Disable incoming calls during a call</string>
+    <string name="opt_disable_incoming_call_in_call_desc">Automatically turns off LINE\'s \"Allow voice calls\" setting while you are on a call, and restores it when the call ends. If it was already off, it stays off.</string>
     <string name="ringtone_editor_title">Ringtone</string>
     <string name="ringtone_editor_unsupported">This audio file can\'t be used.</string>
     <string name="ringtone_editor_save">Save</string>
@@ -289,6 +304,7 @@
 
     <!-- Storage / backup rows -->
     <string name="desc_path_row">Choose the directory where the module keeps its settings and other files.</string>
+    <string name="desc_path_permission_lost">Storage permission for this folder was lost. Tap to select the folder again.</string>
     <string name="desc_reset_row">Restores every module setting to its default state.</string>
     <string name="opt_backup_label">Back up chat history</string>
     <string name="opt_backup_desc">Backs up your current chat history to the storage location.</string>
@@ -308,6 +324,9 @@
 
     <!-- Notifications / tooltips -->
     <string name="reaction_notif_title">%1$s reacted to the following message</string>
+    <string name="premium_block_notif_channel">Premium block protection</string>
+    <string name="premium_block_notif_title">Blocked a Premium Block</string>
+    <string name="premium_block_notif_body">Blocked %1$s from removing themselves from your friend list via Premium Block</string>
     <string name="tooltip_settings_long_press">Long-press to open Knot settings</string>
     <string name="tooltip_search_by_member">Tap to filter by member</string>
 
