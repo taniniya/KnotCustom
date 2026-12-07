@@ -165,6 +165,8 @@
 
     <string name="opt_show_seconds_in_chat_time_label">Show seconds on chat timestamps</string>
     <string name="opt_show_seconds_in_chat_time_desc">Adds seconds to the time shown next to each message (for example 12:34 → 12:34:56).</string>
+    <string name="opt_crash_text_guard_label">Guard against crash text</string>
+    <string name="opt_crash_text_guard_desc">Lightens messages packed with special characters (combining marks) that freeze the app, before they are drawn: excess marks are dropped and overly long texts are shortened.</string>
     <string name="opt_select_all_in_edit_mode_label">Add a select-all button when deleting messages</string>
     <string name="opt_select_all_in_edit_mode_desc">Adds a button at the bottom of the message deletion screen that selects or deselects every message.</string>
     <string name="opt_show_edit_history_label">Record message edit history</string>

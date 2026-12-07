@@ -144,6 +144,8 @@
     <string name="opt_keyword_assist_in_search_bar_desc">トーク内検索の下に表示される「Agent iの検索キーワードアシスト」の行を消し、検索バーの中のボタンでオン/オフを切り替えられるようにします。※LINE 26.15.0以上のみ対応しています。</string>
     <string name="opt_show_seconds_in_chat_time_label">チャットの時刻に秒を表示</string>
     <string name="opt_show_seconds_in_chat_time_desc">各メッセージ横の時刻表示に秒を追加します。 (例: 12:34 → 12:34:56)</string>
+    <string name="opt_crash_text_guard_label">クラッシュ文字ガード</string>
+    <string name="opt_crash_text_guard_desc">特殊文字（結合文字）を大量に含みアプリを固まらせるメッセージを、表示前に軽量化します（余分な結合文字を取り除き、長すぎる場合は短縮します）。</string>
     <string name="opt_select_all_in_edit_mode_label">メッセージ削除画面に全選択ボタンを追加</string>
     <string name="opt_select_all_in_edit_mode_desc">メッセージ削除画面の下部に、すべてのメッセージを選択・選択解除できるボタンを追加します。</string>
     <string name="opt_show_edit_history_label">メッセージ編集履歴を記録</string>

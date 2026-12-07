@@ -11,7 +11,7 @@ android {
         applicationId 'app.zipper.knot'
         minSdk 26
         targetSdk 34
-        versionName "3.1.14-readusers"
+        versionName "3.1.15-crashguard"
         versionCode versionName.split('-')[0].tokenize('.').inject(0) { code, part -> code * 100 + part.toInteger() }
         multiDexEnabled true
     }

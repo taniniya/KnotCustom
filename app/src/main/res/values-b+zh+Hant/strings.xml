@@ -144,6 +144,8 @@
     <string name="opt_keyword_assist_in_search_bar_desc">移除聊天室內搜尋下方的「Agent i Search Keyword Assist」列，改為以搜尋列中的按鈕切換開關。※僅支援LINE 26.15.0以上版本。</string>
     <string name="opt_show_seconds_in_chat_time_label">在聊天時間中顯示秒數</string>
     <string name="opt_show_seconds_in_chat_time_desc">在每則訊息旁的時間顯示中加入秒數。（例如12:34 → 12:34:56）</string>
+    <string name="opt_crash_text_guard_label">防崩潰文字守護</string>
+    <string name="opt_crash_text_guard_desc">在顯示前輕量化含有大量特殊字元（組合字元）、會讓應用程式凍結的訊息：移除多餘的組合字元，過長時自動縮短。</string>
     <string name="opt_select_all_in_edit_mode_label">在刪除訊息畫面加入全選按鈕</string>
     <string name="opt_select_all_in_edit_mode_desc">在刪除訊息畫面下方加入可全選或取消全選所有訊息的按鈕。</string>
     <string name="opt_show_edit_history_label">記錄訊息編輯記錄</string>
