@@ -10,7 +10,7 @@
 
 > ## 關於這個儲存庫
 >
-> 這是 [`2b-zipper/Knot`](https://github.com/2b-zipper/Knot)（v3.1.2）的**非官方修改版分支**，修改由 **taniniya** 進行（**Custom by taniniya**）。完整且最新的說明（含本分支的追加功能、範本語法、安裝與更新步驟）請見 [日本語 / README.md](README.md)，本頁只保留原版內容作為參考。
+> 這是 [`2b-zipper/Knot`](https://github.com/2b-zipper/Knot)（v3.3.0-beta2）的**非官方修改版分支**，修改由 **taniniya** 進行（**Custom by taniniya**）。完整且最新的說明（含本分支的追加功能、範本語法、安裝與更新步驟）請見 [日本語 / README.md](README.md)，本頁只保留原版內容作為參考。
 >
 > - 與原作者（[2b-zipper](https://github.com/2b-zipper)、[Nich87](https://github.com/Nich87)）及 LY Corporation 沒有任何關係。關於本分支的問題請在[本儲存庫](https://github.com/taniniya/KnotCustom)提出。
 > - 依 **GPLv3 第5條**，修改後的原始碼公開於本儲存庫。`LICENSE` 與 `LICENSES/` 維持原樣未作變更。
