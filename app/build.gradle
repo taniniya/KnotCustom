@@ -10,8 +10,8 @@ android {
     defaultConfig {
         applicationId 'app.zipper.knot'
         minSdk 26
-        targetSdk 34
-        versionName "3.1.15-crashguard"
+        targetSdk 35
+        versionName "3.3.0-beta2-crashguard"
         versionCode versionName.split('-')[0].tokenize('.').inject(0) { code, part -> code * 100 + part.toInteger() }
         multiDexEnabled true
     }

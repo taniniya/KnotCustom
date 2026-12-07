@@ -4,10 +4,18 @@ import static app.zipper.knot.mapping.Finder.sig;
 
 import app.zipper.knot.LineVersion;
 import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.luckypray.dexkit.query.matchers.ClassMatcher;
 import org.luckypray.dexkit.query.matchers.FieldMatcher;
 import org.luckypray.dexkit.query.matchers.MethodMatcher;
+import org.luckypray.dexkit.result.ClassData;
+import org.luckypray.dexkit.result.FieldData;
+import org.luckypray.dexkit.result.MethodData;
+import org.luckypray.dexkit.result.UsingFieldData;
 
 final class MessageRules {
 
@@ -18,7 +26,8 @@ final class MessageRules {
     MessageRules::userAgent,
     MessageRules::messageRow,
     MessageRules::incomingMessage,
-    MessageRules::operations
+    MessageRules::operations,
+    MessageRules::premiumBlock
   };
 
   private MessageRules() {}
@@ -52,6 +61,8 @@ final class MessageRules {
 
   private static void scrollPreview(Finder f, LineVersion.Config c) {
     c.scrollPreview.planEnumClass = f.classUsing("LYP_MEMBER", "LYP_LITE", "LYP_NON_MEMBER");
+    String anchor = f.classUsing("processNotifyDataChangeEvent");
+    if (c.scrollPreview.planEnumClass.isEmpty()) return;
     MethodMatcher resolvePlan =
         MethodMatcher.create()
             .returnType("java.lang.Enum")
@@ -60,7 +71,7 @@ final class MessageRules {
                 FieldMatcher.create().declaredClass(c.scrollPreview.planEnumClass).name("LABS"));
     c.scrollPreview.availabilityClass =
         f.clsIn(
-            Finder.packageOf(f.classUsing("processNotifyDataChangeEvent")),
+            Finder.packageOf(anchor),
             ClassMatcher.create().addMethod(resolvePlan).addMethod(sig("boolean")));
     c.scrollPreview.methodResolvePlan = f.method(c.scrollPreview.availabilityClass, resolvePlan);
     c.scrollPreview.methodIsAvailable = f.methodOf(c.scrollPreview.availabilityClass, "boolean");
@@ -101,6 +112,61 @@ final class MessageRules {
         f.method(
             manager,
             MethodMatcher.create().addUsingField(FieldMatcher.create().name("PROCESSING")));
+
+    c.readReceipt.bottomSheetDialogClass =
+        f.clsIn(
+            "com.google.android.material.bottomsheet",
+            ClassMatcher.create()
+                .addMethod(
+                    MethodMatcher.create().name("setContentView").paramTypes("android.view.View")));
+
+    String usageEnum =
+        f.classUsing(
+            ClassMatcher.create().fieldCount(7),
+            "MENTION_SUGGEST",
+            "SENDER_PROFILE",
+            "CONTACT_MESSAGE",
+            "FRIEND_LIST",
+            "TALK_MEMBER");
+    c.readReceipt.profileAvatarUsageEnumClass = usageEnum;
+    List<String> bindParams =
+        Arrays.asList(
+            "android.widget.ImageView", "java.lang.String", "java.lang.String", usageEnum);
+    MethodData cautiousViewCreated =
+        f.methodData(
+            "com.linecorp.line.chat.ui.impl.header.contact.dialog.CautiousContactHandleDialogFragmentImpl",
+            MethodMatcher.create().name("onViewCreated"));
+    for (MethodData callee : Finder.invokes(cautiousViewCreated)) {
+      if (callee.isMethod()
+          && "void".equals(callee.getReturnTypeName())
+          && callee.getParamTypeNames().equals(bindParams)) {
+        c.readReceipt.profileAvatarBinderClass = callee.getClassName();
+        c.readReceipt.profileAvatarBinderMethod = callee.getName();
+        break;
+      }
+    }
+    if (c.readReceipt.profileAvatarBinderClass.isEmpty()) {
+      FieldData friendList = f.fieldData(usageEnum, FieldMatcher.create().name("FRIEND_LIST"));
+      if (friendList != null) {
+        for (MethodData reader : friendList.getReaders()) {
+          for (MethodData callee : Finder.invokes(reader)) {
+            if (callee.isMethod()
+                && "void".equals(callee.getReturnTypeName())
+                && callee.getParamTypeNames().equals(bindParams)) {
+              c.readReceipt.profileAvatarBinderClass = callee.getClassName();
+              c.readReceipt.profileAvatarBinderMethod = callee.getName();
+              break;
+            }
+          }
+          if (!c.readReceipt.profileAvatarBinderClass.isEmpty()) break;
+        }
+      }
+    }
+    String binder = c.readReceipt.profileAvatarBinderClass;
+    String loaderInterface = f.fieldType(binder, f.field(binder, FieldMatcher.create()));
+    c.readReceipt.profileAvatarLoaderClass =
+        f.clsIn(
+            Finder.packageOf(loaderInterface), ClassMatcher.create().addInterface(loaderInterface));
   }
 
   private static void userAgent(Finder f, LineVersion.Config c) {
@@ -136,7 +202,10 @@ final class MessageRules {
             "chat_ui_row_carousel_image_check_box");
 
     c.unsend.chatMessageViewHolderClass =
-        f.classUsing("Total message count should not less than 10");
+        f.classUsing(
+            ClassMatcher.create()
+                .addMethod(sig("boolean", c.message.selectionProviderClass, null, null)),
+            "System message type shouldn't be passed in ChatHistoryMessageViewHolderFactory");
     String holder = c.unsend.chatMessageViewHolderClass;
     c.unsend.methodGetItemView =
         f.method(
@@ -259,5 +328,126 @@ final class MessageRules {
             MethodMatcher.create()
                 .addUsingField(
                     FieldMatcher.create().name("CHANNEL_PAAK_AUTHENTICATION_REQUESTED")));
+  }
+
+  private static void premiumBlock(Finder f, LineVersion.Config c) {
+    String profileEntity =
+        f.classUsing("ProfileEntity(snapshotTimeMillis=", ", shouldHideFromList=");
+    String contactEntity = f.classUsing("ContactEntity(mid=", ", profileEntity=");
+    String contactRequiredPart = f.classUsing("RequiredPart(mid=", ", profileEntity=");
+    String contactProfileUpdate = f.classUsing("Profile(mid=", ", profileEntity=");
+    String contactData = f.classUsing("ContactData(mid=", ", shouldHideFromList=");
+    String friendEntity = f.classUsing("FriendEntity(updatedTimeMillis=", ", overriddenName=");
+    String blockedDetailEntity =
+        f.classUsing("BlockedDetailEntity(updatedTimeMillis=", ", isPremiumBlocked=");
+    String contactDao = f.classUsing("            AND NOT is_deleted_from_block_list");
+
+    LineVersion.Config.PremiumBlock pb = c.premiumBlock;
+    pb.profileEntityClass = profileEntity;
+    pb.profileEntityShouldHideField = f.propertyField(profileEntity, "shouldHideFromList");
+    pb.profileEntityNameField = f.propertyField(profileEntity, "profileName");
+    pb.contactEntityClass = contactEntity;
+    pb.contactEntityMidField = f.fieldOf(contactEntity, "java.lang.String");
+    pb.contactEntityProfileField = f.fieldOf(contactEntity, profileEntity);
+    pb.contactEntityFriendField = f.fieldOf(contactEntity, friendEntity);
+    pb.contactEntityBlockedField = f.fieldOf(contactEntity, blockedDetailEntity);
+    pb.contactRequiredPartClass = contactRequiredPart;
+    pb.contactRequiredPartMidField = f.fieldOf(contactRequiredPart, "java.lang.String");
+    pb.contactRequiredPartProfileField = f.fieldOf(contactRequiredPart, profileEntity);
+    pb.contactRequiredPartFriendField = f.fieldOf(contactRequiredPart, friendEntity);
+    pb.contactRequiredPartBlockedField = f.fieldOf(contactRequiredPart, blockedDetailEntity);
+    pb.contactProfileUpdateClass = contactProfileUpdate;
+    pb.contactProfileUpdateMidField = f.fieldOf(contactProfileUpdate, "java.lang.String");
+    pb.contactProfileUpdateProfileField = f.fieldOf(contactProfileUpdate, profileEntity);
+    pb.friendEntityTypeField = f.propertyField(friendEntity, "type");
+    pb.blockedDetailTypeField = f.propertyField(blockedDetailEntity, "type");
+    pb.contactDataClass = contactData;
+    pb.contactDataShouldHideField = f.propertyField(contactData, "shouldHideFromList");
+
+    resolvePremiumBlockAdapters(f, pb, contactDao);
+    if (!pb.contactDataClass.isEmpty()) {
+      MethodMatcher mapperMatcher = MethodMatcher.create().returnType(pb.contactDataClass);
+      pb.contactMapperClass =
+          f.clsIn(
+              "com.linecorp.line.mainchatdata.contact.local.present",
+              ClassMatcher.create().addMethod(mapperMatcher));
+      pb.contactMapperMethod = f.method(pb.contactMapperClass, mapperMatcher);
+    }
+
+    String handlers = Finder.packageOf(c.message.processorClass);
+    pb.notifiedUpdateProfileHandlerClass =
+        Finder.outer(
+            f.classAnnotatedIn(
+                handlers, "jp.naver.line.android.talkop.processor.impl.NOTIFIED_UPDATE_PROFILE"));
+    pb.methodNotifiedUpdateProfile =
+        f.method(
+            pb.notifiedUpdateProfileHandlerClass,
+            MethodMatcher.create()
+                .paramCount(3)
+                .addUsingField(FieldMatcher.create().name("TALK_OPERATION")));
+  }
+
+  private static void resolvePremiumBlockAdapters(
+      Finder f, LineVersion.Config.PremiumBlock pb, String contactDao) {
+    ClassData daoData = f.classData(contactDao);
+    if (daoData == null) return;
+
+    String innerPrefix = contactDao + "$";
+    List<MethodData> insertMatches = new ArrayList<>();
+    List<MethodData> updateRequiredMatches = new ArrayList<>();
+    List<MethodData> updateProfileMatches = new ArrayList<>();
+
+    for (FieldData field : daoData.getFields()) {
+      String adapterType = field.getTypeName();
+      if (!adapterType.startsWith(innerPrefix)) continue;
+      ClassData adapterData = f.classData(adapterType);
+      if (adapterData == null) continue;
+      for (MethodData method : adapterData.getMethods()) {
+        if (!method.isMethod()) continue;
+        List<String> params = method.getParamTypeNames();
+        if (!"void".equals(method.getReturnTypeName())
+            || params.size() != 2
+            || !"java.lang.Object".equals(params.get(1))) {
+          continue;
+        }
+        Set<String> refs = referencedClasses(method);
+        if (!pb.contactEntityClass.isEmpty() && refs.contains(pb.contactEntityClass)) {
+          insertMatches.add(method);
+        } else if (!pb.contactRequiredPartClass.isEmpty()
+            && refs.contains(pb.contactRequiredPartClass)) {
+          updateRequiredMatches.add(method);
+        } else if (!pb.contactProfileUpdateClass.isEmpty()
+            && refs.contains(pb.contactProfileUpdateClass)) {
+          updateProfileMatches.add(method);
+        }
+      }
+    }
+
+    MethodData insert = singleOrNull(insertMatches);
+    if (insert != null) {
+      pb.insertContactAdapterClass = insert.getClassName();
+      pb.insertContactAdapterMethod = insert.getName();
+    }
+    MethodData updateRequired = singleOrNull(updateRequiredMatches);
+    if (updateRequired != null) {
+      pb.updateRequiredAdapterClass = updateRequired.getClassName();
+      pb.updateRequiredAdapterMethod = updateRequired.getName();
+    }
+    MethodData updateProfile = singleOrNull(updateProfileMatches);
+    if (updateProfile != null) {
+      pb.updateProfileAdapterClass = updateProfile.getClassName();
+      pb.updateProfileAdapterMethod = updateProfile.getName();
+    }
+  }
+
+  private static Set<String> referencedClasses(MethodData method) {
+    Set<String> refs = new HashSet<>();
+    for (UsingFieldData u : method.getUsingFields()) refs.add(u.getField().getClassName());
+    for (MethodData callee : method.getInvokes()) refs.add(callee.getClassName());
+    return refs;
+  }
+
+  private static MethodData singleOrNull(List<MethodData> matches) {
+    return matches.size() == 1 ? matches.get(0) : null;
   }
 }

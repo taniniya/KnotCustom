@@ -10,6 +10,7 @@ import android.os.Looper;
 import androidx.annotation.NonNull;
 import app.zipper.knot.hooks.*;
 import app.zipper.knot.ui.DebugMenu;
+import app.zipper.knot.ui.settings.KnotSettingsDialog;
 import app.zipper.knot.utils.LineTheme;
 import app.zipper.knot.utils.ModuleResources;
 import io.github.libxposed.api.XposedModule;
@@ -128,6 +129,11 @@ public class Main extends XposedModule {
 
   private void initializeModule(Context context, LoadParam lpparam) {
     SettingsStore.setContext(context);
+    SettingsStore.setWriteFailureListener(
+        () -> {
+          SettingsStore.load(options);
+          KnotSettingsDialog.notifySaveFailed();
+        });
     SettingsStore.load(options);
     SettingsStore.setLoaded(true);
     // v3.1.12 defaults, once: drop the bolt button, put the buttons in the + panel
@@ -191,17 +197,24 @@ public class Main extends XposedModule {
       applyHook(new ScrollPreviewHook(), lpparam);
     }
     if (options.useDefaultCamera.enabled) applyHook(new UseDefaultCameraHook(), lpparam);
-    if (options.muteCameraShutter.enabled) applyHook(new CameraShutterMuteHook(), lpparam);
+    if (options.isEffective(options.muteCameraShutter)) {
+      applyHook(new CameraShutterMuteHook(), lpparam);
+    }
     if (options.showProfileTimestamps.enabled) later.add(ProfileTimestampsHook::new);
+    if (options.preventPremiumBlock.enabled) applyHook(new PreventPremiumBlockHook(), lpparam);
 
     if (options.removeAds.enabled) applyHook(new RemoveAds(), lpparam);
     if (options.removeHomeRecommendations.enabled || options.removeHomeServices.enabled) {
       applyHook(new RemoveHomeContents(), lpparam);
     }
+    if (options.isEffective(options.removeOpenChatRecommendations)) {
+      applyHook(new RemoveOpenChatContents(), lpparam);
+    }
     if (options.removeTabNews.enabled
         || options.removeTabMini.enabled
         || options.removeTabCommerce.enabled
         || options.removeTabWallet.enabled
+        || options.removeTabOpenChat.enabled
         || options.hideTabText.enabled
         || options.extendTabClickArea.enabled) {
       applyHook(new RemoveTabs(), lpparam);
@@ -221,7 +234,9 @@ public class Main extends XposedModule {
     }
     if (options.useCustomFont.enabled) applyHook(new FontUnlockHook(), lpparam);
     if (options.useAmoledTheme.enabled) applyHook(new AmoledThemeHook(), lpparam);
-    if (options.forceDarkModeUi.enabled) applyHook(new ForceDarkModeUiHook(), lpparam);
+    if (options.isEffective(options.forceDarkModeUi)) {
+      applyHook(new ForceDarkModeUiHook(), lpparam);
+    }
     if (options.showThemeOnSubDevice.enabled) applyHook(new ShowThemeOnSubDeviceHook(), lpparam);
 
     if (options.reactionNotification.enabled) applyHook(new ReactionNotification(), lpparam);
@@ -245,6 +260,7 @@ public class Main extends XposedModule {
     if (options.disableCustomRingback.enabled) applyHook(new DisableCustomRingbackHook(), lpparam);
     if (options.useCustomRingtone.enabled) applyHook(new CustomRingtoneHook(), lpparam);
     if (options.silentCallRecording.enabled) applyHook(new SilentCallRecordingHook(), lpparam);
+    applyHook(new DisableIncomingCallInCallHook(), lpparam);
     if (options.spoofVersionUnsendOnly.enabled) applyHook(new VersionSpoof(), lpparam);
     if (options.fixSignatureMismatch.enabled) applyHook(new SignatureSpoofHook(), lpparam);
     if (options.fixDowngradeCrash.enabled) applyHook(new RoomDowngradeHook(), lpparam);

@@ -59,6 +59,7 @@ public class LineVersion {
     public Camera camera = new Camera();
     public CallTone callTone = new CallTone();
     public CallRecording callRecording = new CallRecording();
+    public CallIncoming callIncoming = new CallIncoming();
     public MuteMessage muteMessage = new MuteMessage();
     public ScrollPreview scrollPreview = new ScrollPreview();
     public Iab iab = new Iab();
@@ -74,7 +75,10 @@ public class LineVersion {
     public ChatActivity chatActivity = new ChatActivity();
     public Message message = new Message();
     public KeywordAssist keywordAssist = new KeywordAssist();
+    public CommonDialog commonDialog = new CommonDialog();
     public PermanentHideChat permanentHideChat = new PermanentHideChat();
+    public PremiumBlock premiumBlock = new PremiumBlock();
+    public OpenChat openChat = new OpenChat();
 
     public static class KeywordAssist {
       @Since("26.15.0")
@@ -124,8 +128,8 @@ public class LineVersion {
     }
 
     public static class Room {
-      public String migrationUtilClass = "";
-      public String methodIsMigrationRequired = "";
+      public String databaseConfigClass = "";
+      public String room3DatabaseConfigClass = "";
     }
 
     public static class Kotlin {
@@ -182,7 +186,6 @@ public class LineVersion {
       public String methodUseExternalCamera = "";
       public String cameraLauncherClass = "";
       public String methodLaunchCamera = "";
-      public String launchModeClass = "";
       public String launchSourceClass = "";
       public String launchCallbackClass = "";
       public String captureChoiceClass = "";
@@ -217,6 +220,18 @@ public class LineVersion {
 
       @Since("26.16.0")
       public String methodGuideB = "";
+    }
+
+    public static class CallIncoming {
+      public String stateObserverClass = "";
+      public String stateObserverMethod = "";
+      public String connectingStateClass = "";
+      public String connectedStateClass = "";
+      public String idleStateClass = "";
+      public String voipSettingInterfaceClass = "";
+      public String voipSettingKeyField = "";
+      public String methodIsAllowVoiceCall = "";
+      public String methodSetAllowVoiceCall = "";
     }
 
     public static class MuteMessage {
@@ -271,6 +286,8 @@ public class LineVersion {
       public String menuContextMessageField = "";
       public String menuMessageDataField = "";
       public String menuMessageIdField = "";
+      public String menuMessageChatIdField = "";
+      public String menuIsMyMessageField = "";
       public String menuEditedFlagField = "";
     }
 
@@ -343,7 +360,7 @@ public class LineVersion {
       public String methodSetHeaderLabel = "";
       public String methodSetHeaderButtonVisibility = "";
       public String methodGetHeaderButtonView = "";
-      public String methodSetButtonImageDrawable = "setButtonImageViewDrawable";
+      public String methodSetHeaderButtonImage = "";
       public String methodSetHeaderOnClickListener = "";
       public String methodRefreshNavHeader = "";
       public String methodHeaderSetTitle = "setTitle";
@@ -429,6 +446,11 @@ public class LineVersion {
       public String methodReact = "";
       public String reactRequestMessageIdField = "";
       public String reactSuccessResultClass = "";
+      public String bottomSheetDialogClass = "";
+      public String profileAvatarUsageEnumClass = "";
+      public String profileAvatarBinderClass = "";
+      public String profileAvatarBinderMethod = "";
+      public String profileAvatarLoaderClass = "";
     }
 
     public static class Unsend {
@@ -503,6 +525,7 @@ public class LineVersion {
       public String resCommerce = "bnb_commerce";
       public String resCommerceTw = "bnb_commerce_tw";
       public String resWallet = "bnb_wallet";
+      public String resOpenChat = "bnb_square";
     }
 
     public static class Ads {
@@ -881,11 +904,6 @@ public class LineVersion {
       public String hidePopupMessageClass = "";
       public String stringResourceClass = "";
       public String methodStringResource = "";
-      public String dialogBuilderClass = "";
-      public String fieldDialogMessage = "";
-      public String methodDialogPositive = "";
-      public String methodDialogNegative = "";
-      public String methodDialogShow = "";
       public String chatListHideItemClass = "";
       public String methodChatListMenuItem = "";
       public String chatListHideItemField = "";
@@ -907,6 +925,63 @@ public class LineVersion {
       public String methodAlphaModifier = "";
       public String chatListRowBinderClass = "";
       public String methodChatListRowBind = "";
+    }
+
+    public static class CommonDialog {
+      public String builderClass = "";
+      public String fieldTitle = "";
+      public String fieldMessage = "";
+      public String fieldPositiveText = "";
+      public String fieldPositiveListener = "";
+      public String fieldNegativeText = "";
+      public String fieldNegativeListener = "";
+      public String methodPositive = "";
+      public String methodNegative = "";
+      public String methodShow = "";
+    }
+
+    public static class PremiumBlock {
+      public String profileEntityClass = "";
+      public String profileEntityShouldHideField = "";
+      public String profileEntityNameField = "";
+      public String contactEntityClass = "";
+      public String contactEntityMidField = "";
+      public String contactEntityProfileField = "";
+      public String contactEntityFriendField = "";
+      public String contactEntityBlockedField = "";
+      public String contactRequiredPartClass = "";
+      public String contactRequiredPartMidField = "";
+      public String contactRequiredPartProfileField = "";
+      public String contactRequiredPartFriendField = "";
+      public String contactRequiredPartBlockedField = "";
+      public String contactProfileUpdateClass = "";
+      public String contactProfileUpdateMidField = "";
+      public String contactProfileUpdateProfileField = "";
+      public String friendEntityTypeField = "";
+      public String blockedDetailTypeField = "";
+      public String insertContactAdapterClass = "";
+      public String insertContactAdapterMethod = "";
+      public String updateRequiredAdapterClass = "";
+      public String updateRequiredAdapterMethod = "";
+      public String updateProfileAdapterClass = "";
+      public String updateProfileAdapterMethod = "";
+      public String contactMapperClass = "";
+      public String contactMapperMethod = "";
+      public String contactDataClass = "";
+      public String contactDataShouldHideField = "";
+      public String notifiedUpdateProfileHandlerClass = "";
+      public String methodNotifiedUpdateProfile = "";
+    }
+
+    public static class OpenChat {
+      public String pageId = "SQUARE_TAB";
+      public String joinedChatListModuleType = "SquareJoinedChatList";
+      public String chatListStateClass = "";
+      public String methodIsExpanded = "";
+      public String seeMoreButtonClass = "";
+      public String methodSeeMoreButton = "";
+      public String floatingSeeLessClass = "";
+      public String methodFloatingSeeLess = "";
     }
   }
 

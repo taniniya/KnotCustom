@@ -12,7 +12,7 @@
 
 > ## About this repository
 >
-> This is an **unofficial modified fork** of [`2b-zipper/Knot`](https://github.com/2b-zipper/Knot) (v3.1.2). The modifications were made by **taniniya** (**Custom by taniniya**). The full, more detailed documentation is in [日本語 / README.md](README.md).
+> This is an **unofficial modified fork** of [`2b-zipper/Knot`](https://github.com/2b-zipper/Knot)  (v3.3.0-beta2). The modifications were made by **taniniya** (**Custom by taniniya**). The full, more detailed documentation is in [日本語 / README.md](README.md).
 >
 > - It is not affiliated with the upstream authors ([2b-zipper](https://github.com/2b-zipper), [Nich87](https://github.com/Nich87)) or with LY Corporation. Please do not send questions or bug reports about this fork to the upstream repository; use [this repository](https://github.com/taniniya/KnotCustom) instead.
 > - In accordance with **GPLv3 section 5**, the modified source code is published in this repository.
@@ -44,7 +44,7 @@ Knot is an Xposed module, currently in development, designed to improve the expe
 
 > ⚠️ This module is developed by individuals for educational purposes and is not affiliated with LY Corporation in any way. Using this module may violate LINE's Terms of Use, and the developers accept no responsibility for any disadvantage or damage resulting from its use, including account restrictions, suspension, or data loss. Use it at your own risk.
 
-**Tested LINE versions**: 26.13.0, 26.13.1, 26.14.0, 26.15.0, 26.15.1, 26.16.0, 26.17.0, 26.17.1, 26.18.2
+**Tested LINE versions**: 26.13.0, 26.13.1, 26.14.0, 26.15.0, 26.15.1, 26.16.0, 26.17.0, 26.17.1, 26.18.2, 26.19.0, 26.19.1
 (Other versions may also work, though some features might not.)
 
 **Supported languages**: 日本語, English, 繁體中文

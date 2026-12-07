@@ -4,9 +4,6 @@ import static app.zipper.knot.mapping.Finder.sig;
 
 import app.zipper.knot.LineVersion;
 import java.lang.reflect.Modifier;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
 import org.luckypray.dexkit.query.matchers.ClassMatcher;
 import org.luckypray.dexkit.query.matchers.FieldMatcher;
 import org.luckypray.dexkit.query.matchers.MethodMatcher;
@@ -16,7 +13,6 @@ final class HideChatRules {
 
   static final Mappings.Section[] SECTIONS = {
     HideChatRules::chatList,
-    HideChatRules::dialog,
     HideChatRules::chatTab,
     HideChatRules::hidePopup,
     HideChatRules::chatData
@@ -45,9 +41,9 @@ final class HideChatRules {
         f.methodOf(creator, c.permanentHideChat.chatListMenuItemClass);
 
     String item = f.fieldType(creator, c.permanentHideChat.chatListHideItemField);
-    c.permanentHideChat.methodChatListItemInfo = f.methodOf(item, null);
-    c.permanentHideChat.chatListItemChatIdField =
-        f.propertyField(f.returnType(item, c.permanentHideChat.methodChatListItemInfo), "chatId");
+    String common = f.classUsing("ChatCommonItem(chatId=");
+    c.permanentHideChat.methodChatListItemInfo = f.methodOf(item, common);
+    c.permanentHideChat.chatListItemChatIdField = f.propertyField(common, "chatId");
     c.permanentHideChat.chatListHideConfirmClass =
         f.clsIn(
             Finder.packageOf(
@@ -74,48 +70,6 @@ final class HideChatRules {
         f.methodOf(c.permanentHideChat.chatMenuHideItemClass, "int", preview);
   }
 
-  private static void dialog(Finder f, LineVersion.Config c) {
-    c.permanentHideChat.dialogBuilderClass =
-        f.classUsingIdIn(
-            Finder.packageOf(c.permanentHideChat.chatListMenuItemClass),
-            "dimen",
-            "common_dialog_title_bottom_margin");
-    String builder = c.permanentHideChat.dialogBuilderClass;
-
-    // create() shows the title before the message, and the positive button before the negative
-    List<String> shown =
-        Finder.reads(
-            f.methodData(
-                builder,
-                MethodMatcher.create().usingNumbers(f.id("id", "common_dialog_background"))),
-            builder);
-    Comparator<MethodData> byShown = Comparator.comparingInt(m -> shown.indexOf(textField(f, m)));
-    // From 26.17.0 R8 drops the String setters; only the resource id ones remain
-    List<MethodData> texts = f.declaredMethods(builder, sig("void", "int"));
-    if (!texts.isEmpty()) {
-      c.permanentHideChat.fieldDialogMessage = textField(f, Collections.max(texts, byShown));
-    }
-    List<MethodData> buttons =
-        f.declaredMethods(
-            builder, sig("void", "int", "android.content.DialogInterface$OnClickListener"));
-    if (buttons.size() == 2) {
-      buttons.sort(byShown);
-      c.permanentHideChat.methodDialogPositive = buttons.get(0).getName();
-      c.permanentHideChat.methodDialogNegative = buttons.get(1).getName();
-    }
-
-    c.permanentHideChat.methodDialogShow =
-        f.getter(builder, f.field(builder, FieldMatcher.create().type("android.content.Context")));
-  }
-
-  private static String textField(Finder f, MethodData setter) {
-    String builder = setter.getClassName();
-    for (String field : Finder.writes(setter, builder)) {
-      if (f.fieldType(builder, field).equals("java.lang.CharSequence")) return field;
-    }
-    return "";
-  }
-
   private static void chatTab(Finder f, LineVersion.Config c) {
     c.permanentHideChat.chatTabItemClass =
         Finder.outer(
@@ -136,7 +90,13 @@ final class HideChatRules {
     c.permanentHideChat.methodChatTabItem =
         f.methodTaking(c.permanentHideChat.chatTabItemClass, c.permanentHideChat.chatTabRowClass);
     // The row layout composable's Compose group key; nothing else in it is named
-    MethodData rowLayout = f.methodDataIn(rows, MethodMatcher.create().usingNumbers(696642897));
+    MethodData rowLayout =
+        f.methodDataIn(
+            rows,
+            MethodMatcher.create()
+                .modifiers(Modifier.STATIC)
+                .returnType("void")
+                .usingNumbers(696642897));
     c.permanentHideChat.chatTabRowLayoutClass = Finder.declaring(rowLayout);
     c.permanentHideChat.methodChatTabRowLayout = Finder.name(rowLayout);
 
@@ -152,12 +112,13 @@ final class HideChatRules {
         f.fieldOf(
             c.permanentHideChat.chatTabBadgeEventClass, c.permanentHideChat.chatTabBadgeEventClass);
 
+    String modifier =
+        f.returnType(c.compose.onGloballyPositionedClass, c.compose.methodOnGloballyPositioned);
     // Modifier.alpha: graphicsLayer(alpha = ...) with default mask 520187, 1044475 from 26.17.0
     MethodData alpha =
         f.methodDataAnywhere(
-            MethodMatcher.create()
+            sig(modifier, modifier, "float")
                 .modifiers(Modifier.STATIC)
-                .paramTypes(null, "float")
                 .anyOf(
                     MethodMatcher.create().usingNumbers(520187),
                     MethodMatcher.create().usingNumbers(1044475)));
@@ -171,7 +132,7 @@ final class HideChatRules {
                 sig(
                         "void",
                         c.kotlin.function0Class,
-                        null,
+                        modifier,
                         c.kotlin.function2Class,
                         c.compose.composerClass,
                         "int")

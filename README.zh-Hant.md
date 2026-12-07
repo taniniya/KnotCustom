@@ -10,7 +10,7 @@
 
 > ## 關於這個儲存庫
 >
-> 這是 [`2b-zipper/Knot`](https://github.com/2b-zipper/Knot)（v3.1.2）的**非官方修改版分支**，修改由 **taniniya** 進行（**Custom by taniniya**）。完整且最新的說明（含本分支的追加功能、範本語法、安裝與更新步驟）請見 [日本語 / README.md](README.md)，本頁只保留原版內容作為參考。
+> 這是 [`2b-zipper/Knot`](https://github.com/2b-zipper/Knot)（v3.3.0-beta2）的**非官方修改版分支**，修改由 **taniniya** 進行（**Custom by taniniya**）。完整且最新的說明（含本分支的追加功能、範本語法、安裝與更新步驟）請見 [日本語 / README.md](README.md)，本頁只保留原版內容作為參考。
 >
 > - 與原作者（[2b-zipper](https://github.com/2b-zipper)、[Nich87](https://github.com/Nich87)）及 LY Corporation 沒有任何關係。關於本分支的問題請在[本儲存庫](https://github.com/taniniya/KnotCustom)提出。
 > - 依 **GPLv3 第5條**，修改後的原始碼公開於本儲存庫。`LICENSE` 與 `LICENSES/` 維持原樣未作變更。
@@ -30,7 +30,7 @@ Knot是一款開發中的Xposed模組，旨在提升Android版LINE的使用體�
 
 > ⚠️本模組由個人以學習為目的所開發，與LY Corporation沒有任何關係。使用本模組可能違反LINE的服務條款，對於因使用本模組而導致的帳號受限、停權、資料遺失等任何不利影響或損害，開發者概不負責。請自行承擔使用風險。
 
-**已驗證的LINE版本**：26.13.0, 26.13.1, 26.14.0, 26.15.0, 26.15.1, 26.16.0, 26.17.0, 26.17.1, 26.18.2
+**已驗證的LINE版本**：26.13.0, 26.13.1, 26.14.0, 26.15.0, 26.15.1, 26.16.0, 26.17.0, 26.17.1, 26.18.2, 26.19.0, 26.19.1
 （其他版本或許也能運作，但部分功能可能無法運作）
 
 **支援的語言**：日本語, English, 繁體中文
