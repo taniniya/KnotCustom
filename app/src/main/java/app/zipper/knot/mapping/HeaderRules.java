@@ -10,6 +10,7 @@ import org.luckypray.dexkit.query.enums.UsingType;
 import org.luckypray.dexkit.query.matchers.ClassMatcher;
 import org.luckypray.dexkit.query.matchers.FieldMatcher;
 import org.luckypray.dexkit.query.matchers.MethodMatcher;
+import org.luckypray.dexkit.result.ClassData;
 import org.luckypray.dexkit.result.MethodData;
 
 final class HeaderRules {
@@ -37,13 +38,6 @@ final class HeaderRules {
             "dimen",
             "titlebar_text_size");
     String controller = c.chatHeader.headerController;
-    List<String> args = f.ctorParams(controller, 11);
-    c.chatHeader.controllerParam4Class = Finder.at(args, 4);
-    c.chatHeader.controllerParam5Class = Finder.at(args, 5);
-    c.chatHeader.controllerParam6Class = f.classUsing("SQUARE_OA_SHOP_CONFIRM_DIALOG_REQUEST_KEY");
-    c.chatHeader.controllerParam8Class = Finder.at(args, 8);
-    c.chatHeader.controllerParam9Class = Finder.at(args, 9);
-    c.chatHeader.controllerParam10Class = Finder.at(args, 10);
 
     c.main.fieldChatActivity = f.fieldOf(controller, CoreRules.CHAT_ACTIVITY);
     c.main.methodSetHeaderButton =
@@ -99,9 +93,7 @@ final class HeaderRules {
     c.talkTabHeader.chatTabHeaderStateClass =
         f.classUsing(
             "createEndButtons(Ljava/util/List;Lcom/linecorp/line/chatlist/repository/model/AiFriendsChatTabEntrySetting;Ljava/util/Set;)Ljava/util/List;");
-    String state = c.talkTabHeader.chatTabHeaderStateClass;
-    c.talkTabHeader.iconListStateField = f.ctorField(state, 24, c.kotlin.stateFlowImplClass);
-    c.talkTabHeader.buttonListStateField = f.ctorField(state, 29, c.kotlin.stateFlowImplClass);
+    talkTabLists(f, c);
     c.talkTabHeader.iconTypeClass =
         f.classUsing(
             "clickAIFriends(Lcom/linecorp/line/chat/tab/ui/header/ChatTabSubTabType;)Ljp/naver/line/android/analytics/tracking/request/LogEventRequest$Click;");
@@ -109,6 +101,27 @@ final class HeaderRules {
         f.fieldOf(f.classUsing("ChatTabHeaderIcon(type="), c.talkTabHeader.iconTypeClass);
     c.talkTabHeader.subDeviceAlbumButtonClass = f.classUsing("AllAlbumsButtonStatus(visibility=");
     c.talkTabHeader.subDeviceOpenChatButtonClass = f.classUsing("OpenChatButtonStatus(visibility=");
+  }
+
+  private static void talkTabLists(Finder f, LineVersion.Config c) {
+    String state = c.talkTabHeader.chatTabHeaderStateClass;
+    ClassData data = f.classData(state);
+    if (data == null) return;
+    String flow = c.kotlin.stateFlowImplClass;
+    for (MethodData ctor : data.getMethods()) {
+      if (!ctor.isConstructor()) continue;
+      // Only the icon list is read back to createEndButtons. Its index moved in 26.20.
+      List<String> reads = Finder.reads(ctor, state);
+      reads.removeIf(field -> !flow.equals(f.fieldType(state, field)));
+      if (reads.size() != 1) continue;
+      String icons = reads.get(0);
+      int index = Finder.writes(ctor, state).indexOf(icons);
+      if (index < 0) continue;
+      c.talkTabHeader.iconListStateField = icons;
+      // Three flags and their combined flow precede the rendered button list.
+      c.talkTabHeader.buttonListStateField = f.ctorField(state, index + 5, flow);
+      return;
+    }
   }
 
   private static void home(Finder f, LineVersion.Config c) {
@@ -199,6 +212,30 @@ final class HeaderRules {
             sig("java.util.Set").addUsingField(FieldMatcher.create().name("POST_NOTIFICATION")));
     c.ads.entryBannerRepoClass = Finder.declaring(entryBannerTypes);
     c.ads.entryBannerTypesMethod = Finder.name(entryBannerTypes);
+
+    c.ads.squareAdPlatformEnumClass =
+        f.classUsing(ClassMatcher.create().superClass("java.lang.Enum"), "LAD", "GOOGLE", "NONE");
+    String squareAdScreenEnum =
+        f.classUsing(
+            ClassMatcher.create().superClass("java.lang.Enum"),
+            "BASE_CHAT",
+            "THREAD_CHAT",
+            "THREAD_HOME",
+            "NOTE_LIST",
+            "NOTE_END");
+    c.ads.squareAdPlatformClass =
+        f.classUsing(
+            ClassMatcher.create()
+                .addMethod(sig("java.lang.Enum", squareAdScreenEnum, "java.lang.String", null)),
+            "LAD",
+            "GOOGLE");
+    c.ads.squareAdPlatformMethod =
+        f.methodOf(
+            c.ads.squareAdPlatformClass,
+            "java.lang.Enum",
+            squareAdScreenEnum,
+            "java.lang.String",
+            null);
   }
 
   private static void agentI(Finder f, LineVersion.Config c) {

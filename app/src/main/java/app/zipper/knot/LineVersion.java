@@ -544,6 +544,9 @@ public class LineVersion {
       public String keyboardBannerListParam = "";
       public String entryBannerRepoClass = "";
       public String entryBannerTypesMethod = "";
+      public String squareAdPlatformEnumClass = "";
+      public String squareAdPlatformClass = "";
+      public String squareAdPlatformMethod = "";
     }
 
     public static class Home {
@@ -617,12 +620,6 @@ public class LineVersion {
     public static class ChatHeader {
       public String chatHistoryActivity =
           "jp.naver.line.android.activity.chathistory.ChatHistoryActivity";
-      public String controllerParam4Class = "";
-      public String controllerParam5Class = "";
-      public String controllerParam6Class = "";
-      public String controllerParam8Class = "";
-      public String controllerParam9Class = "";
-      public String controllerParam10Class = "";
       public String headerController = "";
       public String headerHelper = "";
     }
@@ -913,7 +910,7 @@ public class LineVersion {
       public String chatListMenuItemClass = "";
       public String chatListMenuActionClass = "";
       public String chatListHideConfirmClass = "";
-      public String methodConfirmHide = "";
+      public String chatListHideDialogClass = "";
       public String chatTabRowClass = "";
       public String methodChatTabRowKey = "getKey";
       public String chatTabRowDataClass = "";

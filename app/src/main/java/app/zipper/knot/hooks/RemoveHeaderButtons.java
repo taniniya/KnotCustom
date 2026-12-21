@@ -23,6 +23,7 @@ import java.util.function.Function;
 public class RemoveHeaderButtons implements BaseHook {
 
   private static final String COMMERCE_AGENT_I = "AGENT_I";
+  private static final String MESSAGE_MENU_AGENT_I = "LINE_AI";
   private static final Map<Set<?>, Set<Object>> commerceActionCache = new WeakHashMap<>();
 
   @Override
@@ -43,21 +44,7 @@ public class RemoveHeaderButtons implements BaseHook {
       hookCommerceTabAgentButton(cfg, lpparam.classLoader);
       hookImageViewerAgentButton(cfg, lpparam.classLoader);
       hookChatImageAgentButton(cfg, lpparam.classLoader);
-    }
-
-    if (cfg.talkTabHeader.chatTabHeaderStateClass.isEmpty()) return;
-
-    Class<?> cls =
-        Reflect.findClass(cfg.talkTabHeader.chatTabHeaderStateClass, lpparam.classLoader);
-    Class<?> iconTypeCls = Reflect.findClass(cfg.talkTabHeader.iconTypeClass, lpparam.classLoader);
-
-    final Object aiFriend = firstAvailableValueOf(iconTypeCls, "AI_FRIEND", "AI_FRIENDS");
-    Object album = safeValueOf(iconTypeCls, "ALBUM");
-    Object openChat = safeValueOf(iconTypeCls, "OPEN_CHAT");
-    Object calendar = safeValueOf(iconTypeCls, "CALENDAR");
-
-    if (config.removeSearchBarAgentIButton.enabled) {
-      hookSearchBarAiButton(cfg, cls);
+      hookMessageContextMenuAgentItem(cfg, lpparam.classLoader);
     }
 
     if (!cfg.talkTabHeader.subDeviceOpenChatButtonClass.isEmpty()) {
@@ -73,6 +60,24 @@ public class RemoveHeaderButtons implements BaseHook {
           lpparam.classLoader,
           () -> Main.options.removeAlbumButton.enabled);
     }
+
+    if (cfg.talkTabHeader.chatTabHeaderStateClass.isEmpty()) return;
+    Class<?> cls =
+        Reflect.findClass(cfg.talkTabHeader.chatTabHeaderStateClass, lpparam.classLoader);
+    if (config.removeSearchBarAgentIButton.enabled) {
+      hookSearchBarAiButton(cfg, cls);
+    }
+
+    if (cfg.talkTabHeader.iconTypeClass.isEmpty()
+        || cfg.talkTabHeader.iconTypeFieldInButton.isEmpty()
+        || cfg.talkTabHeader.iconListStateField.isEmpty()
+        || cfg.talkTabHeader.buttonListStateField.isEmpty()) return;
+
+    Class<?> iconTypeCls = Reflect.findClass(cfg.talkTabHeader.iconTypeClass, lpparam.classLoader);
+    final Object aiFriend = firstAvailableValueOf(iconTypeCls, "AI_FRIEND", "AI_FRIENDS");
+    Object album = safeValueOf(iconTypeCls, "ALBUM");
+    Object openChat = safeValueOf(iconTypeCls, "OPEN_CHAT");
+    Object calendar = safeValueOf(iconTypeCls, "CALENDAR");
 
     Knot.hookAllCtors(
         cls,
@@ -321,6 +326,43 @@ public class RemoveHeaderButtons implements BaseHook {
       Knot.log("Knot: RemoveHeaderButtons hooked chat image Agent i button.");
     } catch (Throwable t) {
       Knot.log("Knot: RemoveHeaderButtons could not hook chat image Agent i button: " + t);
+    }
+  }
+
+  private static void hookMessageContextMenuAgentItem(
+      LineVersion.Config cfg, ClassLoader classLoader) {
+    if (cfg.messageEditHistory.menuListBuilderClass.isEmpty()
+        || cfg.messageEditHistory.menuListMethod.isEmpty()
+        || cfg.messageEditHistory.menuItemEnumClass.isEmpty()) return;
+
+    try {
+      Class<?> builderCls =
+          Reflect.findClass(cfg.messageEditHistory.menuListBuilderClass, classLoader);
+      Class<?> itemEnumCls =
+          Reflect.findClass(cfg.messageEditHistory.menuItemEnumClass, classLoader);
+      Object lineAi = safeValueOf(itemEnumCls, MESSAGE_MENU_AGENT_I);
+      if (lineAi == null) return;
+
+      Knot.hookAll(
+          builderCls,
+          cfg.messageEditHistory.menuListMethod,
+          chain -> {
+            Object result = chain.proceed();
+            if (!Main.options.removeSearchBarAgentIButton.enabled || !(result instanceof List)) {
+              return result;
+            }
+            List<?> items = (List<?>) result;
+            if (!items.contains(lineAi)) return result;
+            List<Object> filtered = new ArrayList<>(items.size());
+            for (Object item : items) {
+              if (item != lineAi) filtered.add(item);
+            }
+            return filtered;
+          });
+      Knot.log("Knot: RemoveHeaderButtons hooked message context menu Agent i item.");
+    } catch (Throwable t) {
+      Knot.log(
+          "Knot: RemoveHeaderButtons could not hook message context menu Agent i item: " + t);
     }
   }
 

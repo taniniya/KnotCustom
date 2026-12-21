@@ -171,6 +171,7 @@ public class Main extends XposedModule {
       applyHook(new HeaderButtonInjector(), lpparam);
       applyHook(new ReadUsersMenuHook(), lpparam);
     }
+    if (options.markReadUpTo.enabled) applyHook(new MarkReadUpToHook(), lpparam);
     if (options.hideAiIconPermanently.enabled) applyHook(new HideAiIconPermanently(), lpparam);
     if (options.openUrlInDefaultBrowser.enabled) {
       applyHook(new OpenInExternalBrowserHook(), lpparam);
