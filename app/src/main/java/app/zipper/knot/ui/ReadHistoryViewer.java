@@ -613,6 +613,28 @@ public class ReadHistoryViewer {
     trends.setPadding(20, 20, 0, 26);
     trends.setOnClickListener(v -> ReadTrendDialog.show(activity, chatId));
     row.addView(trends);
+    if (app.zipper.knot.hooks.CustomFiveHook.enabled(
+        app.zipper.knot.hooks.CustomFiveHook.KEY_YEARLY_REPORT)) {
+      TextView yearly = new TextView(activity);
+      yearly.setText(ModuleResources.get(R.string.yearly_report_button));
+      yearly.setTextSize(12);
+      yearly.setTextColor(LineTheme.accentGreen(activity));
+      yearly.setPadding(20, 20, 0, 26);
+      yearly.setOnClickListener(
+          v -> app.zipper.knot.hooks.CustomFiveHook.showYearlyReport(activity));
+      row.addView(yearly);
+    }
+    if (app.zipper.knot.hooks.CustomFiveHook.enabled(
+        app.zipper.knot.hooks.CustomFiveHook.KEY_TALK_SHORTCUT)) {
+      TextView shortcut = new TextView(activity);
+      shortcut.setText(ModuleResources.get(R.string.talk_shortcut_button));
+      shortcut.setTextSize(12);
+      shortcut.setTextColor(LineTheme.accentGreen(activity));
+      shortcut.setPadding(20, 20, 0, 26);
+      shortcut.setOnClickListener(
+          v -> app.zipper.knot.hooks.CustomFiveHook.pinTalkShortcut(activity, chatId));
+      row.addView(shortcut);
+    }
     return row;
   }
 

@@ -135,6 +135,42 @@ public class LineDBUtils {
     return results;
   }
 
+  public static class ContactPicture {
+    public final String mid;
+    public final String name;
+    public final String picturePath;
+
+    public ContactPicture(String mid, String name, String picturePath) {
+      this.mid = mid;
+      this.name = name;
+      this.picturePath = picturePath;
+    }
+  }
+
+  public static List<ContactPicture> getContactPictures() {
+    List<ContactPicture> results = new ArrayList<>();
+    try (SQLiteDatabase db = openReadOnlyDatabase("contact")) {
+      if (db == null) return results;
+      String sql =
+          "SELECT mid, coalesce(overridden_name, address_book_name, profile_name),"
+              + " coalesce(picture_path, picture_status) FROM contacts"
+              + " WHERE mid IS NOT NULL AND coalesce(picture_path, picture_status) IS NOT NULL"
+              + " LIMIT 3000";
+      try (Cursor cursor = db.rawQuery(sql, null)) {
+        while (cursor.moveToNext()) {
+          String mid = cursor.getString(0);
+          String path = cursor.getString(2);
+          if (mid != null && !mid.isEmpty() && path != null && !path.isEmpty()) {
+            results.add(new ContactPicture(mid, cursor.getString(1), path));
+          }
+        }
+      }
+    } catch (Throwable t) {
+      Knot.log("Knot: getContactPictures failed: " + t);
+    }
+    return results;
+  }
+
   public static class ContactTimes {
     public Long friendCreated;
     public Long favorite;

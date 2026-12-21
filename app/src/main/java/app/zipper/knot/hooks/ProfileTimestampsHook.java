@@ -37,7 +37,9 @@ public class ProfileTimestampsHook implements BaseHook {
 
   @Override
   public void hook(KnotConfig config, LoadParam lpparam) throws Throwable {
-    if (!config.showProfileTimestamps.enabled) return;
+    if (!config.showProfileTimestamps.enabled
+        && !config.readPrediction.enabled
+        && !config.iconHistory.enabled) return;
 
     final LineVersion.Config cfg = LineVersion.get();
     if (cfg == null || cfg.profileTimestamps.activityClass.isEmpty()) return;
@@ -49,7 +51,9 @@ public class ProfileTimestampsHook implements BaseHook {
         .intercept(
             chain -> {
               Object result = chain.proceed();
-              if (!Main.options.showProfileTimestamps.enabled) return result;
+              if (!Main.options.showProfileTimestamps.enabled
+                  && !Main.options.readPrediction.enabled
+                  && !Main.options.iconHistory.enabled) return result;
               try {
                 inject((Activity) chain.getThisObject(), cfg);
               } catch (Throwable t) {
@@ -134,6 +138,19 @@ public class ProfileTimestampsHook implements BaseHook {
           sb,
           ModuleResources.get(R.string.profile_ts_profile_updated),
           t == null ? null : t.profileUpdated);
+      if (CustomFiveHook.enabled(CustomFiveHook.KEY_READ_PREDICTION)) {
+        appendRow(
+            sb,
+            ModuleResources.get(R.string.read_prediction_label),
+            CustomFiveHook.readPredictionText(mid));
+      }
+      if (CustomFiveHook.enabled(CustomFiveHook.KEY_ICON_HISTORY)) {
+        CustomFiveHook.scanIconsAsync();
+        sb.append(ModuleResources.get(R.string.icon_history_label))
+            .append(":\n")
+            .append(CustomFiveHook.iconHistoryText(mid))
+            .append("\n");
+      }
 
       int themeId = LineTheme.dialogTheme(activity);
       LineTheme.applyDialogColors(

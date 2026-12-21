@@ -167,10 +167,15 @@ public class Main extends XposedModule {
     if (options.preventMarkAsRead.enabled || options.permanentHideChat.enabled) {
       applyHook(new ChatListMoreMenuHook(), lpparam);
     }
-    if (options.recordReadHistory.enabled) {
+    if (options.recordReadHistory.enabled
+        || options.yearlyReport.enabled
+        || options.talkShortcut.enabled) {
       applyHook(new HeaderButtonInjector(), lpparam);
+    }
+    if (options.recordReadHistory.enabled) {
       applyHook(new ReadUsersMenuHook(), lpparam);
     }
+    if (options.iconHistory.enabled) applyHook(new CustomFiveHook(), lpparam);
     if (options.markReadUpTo.enabled) applyHook(new MarkReadUpToHook(), lpparam);
     if (options.hideAiIconPermanently.enabled) applyHook(new HideAiIconPermanently(), lpparam);
     if (options.openUrlInDefaultBrowser.enabled) {
@@ -201,7 +206,11 @@ public class Main extends XposedModule {
     if (options.isEffective(options.muteCameraShutter)) {
       applyHook(new CameraShutterMuteHook(), lpparam);
     }
-    if (options.showProfileTimestamps.enabled) later.add(ProfileTimestampsHook::new);
+    if (options.showProfileTimestamps.enabled
+        || options.readPrediction.enabled
+        || options.iconHistory.enabled) {
+      later.add(ProfileTimestampsHook::new);
+    }
     if (options.preventPremiumBlock.enabled) applyHook(new PreventPremiumBlockHook(), lpparam);
 
     if (options.removeAds.enabled) applyHook(new RemoveAds(), lpparam);

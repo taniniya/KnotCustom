@@ -49,7 +49,9 @@ public class HeaderButtonInjector implements BaseHook {
             .intercept(
                 chain -> {
                   Object result = chain.proceed();
-                  if (SettingsStore.get("record_read_history", false)) {
+                  if ((SettingsStore.get("record_read_history", false)
+                        || CustomFiveHook.enabled(CustomFiveHook.KEY_YEARLY_REPORT)
+                        || CustomFiveHook.enabled(CustomFiveHook.KEY_TALK_SHORTCUT))) {
                     Object controller = chain.getThisObject();
                     try {
                       View headerView = (View) chain.getArg(3);
@@ -81,7 +83,9 @@ public class HeaderButtonInjector implements BaseHook {
           .intercept(
               chain -> {
                 Object result = chain.proceed();
-                if (SettingsStore.get("record_read_history", false)
+                if ((SettingsStore.get("record_read_history", false)
+                        || CustomFiveHook.enabled(CustomFiveHook.KEY_YEARLY_REPORT)
+                        || CustomFiveHook.enabled(CustomFiveHook.KEY_TALK_SHORTCUT))
                     && !Boolean.TRUE.equals(sCreating.get())) {
                   injectButton(chain.getThisObject(), slotFarLeft, config);
                 }
@@ -99,7 +103,9 @@ public class HeaderButtonInjector implements BaseHook {
             .intercept(
                 chain -> {
                   Object result = chain.proceed();
-                  if (SettingsStore.get("record_read_history", false)
+                  if ((SettingsStore.get("record_read_history", false)
+                        || CustomFiveHook.enabled(CustomFiveHook.KEY_YEARLY_REPORT)
+                        || CustomFiveHook.enabled(CustomFiveHook.KEY_TALK_SHORTCUT))
                       && !Boolean.TRUE.equals(sCreating.get())) {
                     Object controller = sHelperToControllerMap.get(chain.getThisObject());
                     if (controller != null) {

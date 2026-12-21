@@ -124,7 +124,10 @@ public class ReadReceiptHandler implements BaseHook {
   }
 
   private boolean recordingEnabled() {
-    return SettingsStore.get("record_read_history", false);
+    return SettingsStore.get("record_read_history", false)
+        || CustomFiveHook.enabled(CustomFiveHook.KEY_READ_TOAST)
+        || CustomFiveHook.enabled(CustomFiveHook.KEY_READ_PREDICTION)
+        || CustomFiveHook.enabled(CustomFiveHook.KEY_YEARLY_REPORT);
   }
 
   private void hookThriftReadReceipt(LineVersion.Config cfg, ClassLoader cl) {
@@ -355,7 +358,8 @@ public class ReadReceiptHandler implements BaseHook {
                 : LineDBUtils.fetchRecentMessagesUpTo(chatId, lastMsgId, BACKFILL_LIMIT);
 
         ensureMessageEntries(chat, records);
-        boolean marked = markReaderOnMessagesUpTo(chat, readerMid, readTime, lastMsgId, myMid);
+        int markedMine = markReaderOnMessagesUpTo(chat, readerMid, readTime, lastMsgId, myMid);
+        boolean marked = markedMine >= 0;
         setReaderHwm(chat, readerMid, lastMsgId);
         if (prevHwm == 0 || !records.isEmpty() || marked) {
           SettingsStore.saveReadHistory(history);
@@ -407,13 +411,14 @@ public class ReadReceiptHandler implements BaseHook {
     }
   }
 
-  private boolean markReaderOnMessagesUpTo(
+  private int markReaderOnMessagesUpTo(
       JSONObject chat, String readerMid, long readTime, long lastMsgId, String myMid)
       throws Exception {
     JSONObject messages = chat.optJSONObject("m");
-    if (messages == null) return false;
+    if (messages == null) return -1;
 
     boolean marked = false;
+    int markedMine = 0;
     String readerName = null;
     String timeStr = null;
 
@@ -446,8 +451,37 @@ public class ReadReceiptHandler implements BaseHook {
       info.put("t", timeStr);
       readers.put(readerMid, info);
       marked = true;
+      if (senderMid.equals(myMid)) markedMine++;
     }
-    return marked;
+    if (markedMine > 0) showReadToast(readerName, chat.optString("n", ""));
+    return marked ? markedMine : -1;
+  }
+
+  private static final java.util.Map<String, Long> lastToastAt =
+      new java.util.concurrent.ConcurrentHashMap<>();
+
+  private void showReadToast(String readerName, String chatName) {
+    if (!CustomFiveHook.enabled(CustomFiveHook.KEY_READ_TOAST)) return;
+    String name = readerName == null || readerName.isEmpty() ? UNKNOWN_READER_NAME : readerName;
+    long now = System.currentTimeMillis();
+    Long last = lastToastAt.put(name + "|" + chatName, now);
+    if (last != null && now - last < 10000L) return;
+    try {
+      android.content.Context ctx = Knot.currentApplication();
+      if (ctx == null) return;
+      String text =
+          chatName == null || chatName.isEmpty()
+              ? app.zipper.knot.utils.ModuleResources.get(
+                  app.zipper.knot.R.string.read_toast_text, name)
+              : app.zipper.knot.utils.ModuleResources.get(
+                  app.zipper.knot.R.string.read_toast_text_chat, name, chatName);
+      new android.os.Handler(android.os.Looper.getMainLooper())
+          .post(
+              () ->
+                  android.widget.Toast.makeText(ctx, text, android.widget.Toast.LENGTH_SHORT)
+                      .show());
+    } catch (Throwable ignored) {
+    }
   }
 
   private static long parseLong(String s, long fallback) {
