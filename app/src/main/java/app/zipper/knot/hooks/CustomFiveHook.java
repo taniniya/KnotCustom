@@ -39,6 +39,7 @@ import org.json.JSONObject;
 public class CustomFiveHook implements BaseHook {
 
   public static final String KEY_READ_TOAST = "read_toast";
+  public static final String KEY_READ_TOAST_GROUP = "read_toast_group";
   public static final String KEY_READ_PREDICTION = "read_prediction";
   public static final String KEY_YEARLY_REPORT = "yearly_report";
   public static final String KEY_TALK_SHORTCUT = "talk_shortcut";
@@ -49,6 +50,20 @@ public class CustomFiveHook implements BaseHook {
 
   public static boolean enabled(String key) {
     return SettingsStore.get(key, true);
+  }
+
+  /** Group/room/OpenChat read toasts are opt-in (default off); 1:1 toasts follow KEY_READ_TOAST. */
+  public static boolean readToastInGroupChats() {
+    return SettingsStore.get(KEY_READ_TOAST_GROUP, false);
+  }
+
+  /**
+   * A 1:1 talk's chatId is the partner's user MID ("u..."). Everything else is a multi-person
+   * talk: groups ("c..."/"g..."), rooms ("r..."), OpenChats ("m..."), and anything unknown,
+   * which is treated as multi-person so the toast stays off there.
+   */
+  public static boolean isOneToOneChat(String chatId) {
+    return chatId != null && chatId.startsWith("u");
   }
 
   @Override

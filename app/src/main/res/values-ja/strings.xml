@@ -380,7 +380,9 @@
     <string name="read_trends_hint_on">Knotが記録した既読履歴から集計しています。「既読者」のメンバーをタップすると、その人だけの傾向が見られます。</string>
     <string name="read_trends_hint_off">既読履歴の記録がオフのため、少ないことがあります。Knot設定の「既読履歴を記録」をオンにすると集計が増えます。</string>
     <string name="opt_read_toast_label">既読トースト</string>
-    <string name="opt_read_toast_desc">自分のメッセージが既読になったとき、読んだ人の名前をトーストで表示します。</string>
+    <string name="opt_read_toast_desc">自分のメッセージが既読になったとき、読んだ人の名前をトーストで表示します。初期設定では1対1トークのみ（グループは下の項目で切り替え）。</string>
+    <string name="opt_read_toast_group_label">グループでも既読トーストを表示</string>
+    <string name="opt_read_toast_group_desc">グループ・ルーム・オープンチャットでも既読トーストを表示します。初期設定はオフ。オフでも既読の記録は続きます。</string>
     <string name="opt_read_prediction_label">既読予測</string>
     <string name="opt_read_prediction_desc">プロフィールに、その人が自分のメッセージを既読にするまでの平均・中央値時間を表示します。</string>
     <string name="opt_yearly_report_label">年間まとめレポート</string>

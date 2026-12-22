@@ -380,7 +380,9 @@
     <string name="read_trends_hint_on">依據Knot記錄的已讀歷史統計。在「已讀者」中點選成員，即可看到該成員的時段。</string>
     <string name="read_trends_hint_off">已讀歷史記錄為關閉，資料可能較少。開啟Knot設定的「記錄已讀歷史」可累積更多資料。</string>
     <string name="opt_read_toast_label">已讀提示</string>
-    <string name="opt_read_toast_desc">有人已讀你的訊息時，以提示顯示對方名字。</string>
+    <string name="opt_read_toast_desc">有人已讀你的訊息時，以提示顯示對方名字。預設僅限一對一聊天；群組請見下方選項。</string>
+    <string name="opt_read_toast_group_label">群組也顯示已讀提示</string>
+    <string name="opt_read_toast_group_desc">在群組、聊天室與 OpenChat 也顯示已讀提示。預設關閉；無論開關，已讀記錄都會繼續。</string>
     <string name="opt_read_prediction_label">已讀預測</string>
     <string name="opt_read_prediction_desc">在個人檔案顯示對方通常多久已讀你的訊息（平均與中位數）。</string>
     <string name="opt_yearly_report_label">年度總結</string>

@@ -358,7 +358,7 @@ public class ReadReceiptHandler implements BaseHook {
                 : LineDBUtils.fetchRecentMessagesUpTo(chatId, lastMsgId, BACKFILL_LIMIT);
 
         ensureMessageEntries(chat, records);
-        int markedMine = markReaderOnMessagesUpTo(chat, readerMid, readTime, lastMsgId, myMid);
+        int markedMine = markReaderOnMessagesUpTo(chat, chatId, readerMid, readTime, lastMsgId, myMid);
         boolean marked = markedMine >= 0;
         setReaderHwm(chat, readerMid, lastMsgId);
         if (prevHwm == 0 || !records.isEmpty() || marked) {
@@ -412,7 +412,12 @@ public class ReadReceiptHandler implements BaseHook {
   }
 
   private int markReaderOnMessagesUpTo(
-      JSONObject chat, String readerMid, long readTime, long lastMsgId, String myMid)
+      JSONObject chat,
+      String chatId,
+      String readerMid,
+      long readTime,
+      long lastMsgId,
+      String myMid)
       throws Exception {
     JSONObject messages = chat.optJSONObject("m");
     if (messages == null) return -1;
@@ -453,15 +458,18 @@ public class ReadReceiptHandler implements BaseHook {
       marked = true;
       if (senderMid.equals(myMid)) markedMine++;
     }
-    if (markedMine > 0) showReadToast(readerName, chat.optString("n", ""));
+    if (markedMine > 0) showReadToast(chatId, readerName, chat.optString("n", ""));
     return marked ? markedMine : -1;
   }
 
   private static final java.util.Map<String, Long> lastToastAt =
       new java.util.concurrent.ConcurrentHashMap<>();
 
-  private void showReadToast(String readerName, String chatName) {
+  private void showReadToast(String chatId, String readerName, String chatName) {
     if (!CustomFiveHook.enabled(CustomFiveHook.KEY_READ_TOAST)) return;
+    // Multi-person talks (group/room/OpenChat) stay silent unless opted in. Recording above
+    // is unaffected, so read history / prediction / yearly report keep collecting there.
+    if (!CustomFiveHook.isOneToOneChat(chatId) && !CustomFiveHook.readToastInGroupChats()) return;
     String name = readerName == null || readerName.isEmpty() ? UNKNOWN_READER_NAME : readerName;
     long now = System.currentTimeMillis();
     Long last = lastToastAt.put(name + "|" + chatName, now);

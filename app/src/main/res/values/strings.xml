@@ -431,7 +431,9 @@
     <string name="read_trends_hint_on">Built from the read history Knot records. Tap a reader in \"Read by\" to see just that person.</string>
     <string name="read_trends_hint_off">Read history recording is off, so there may be little here. Turn on \"Record read history\" to collect more.</string>
     <string name="opt_read_toast_label">Read toast</string>
-    <string name="opt_read_toast_desc">Shows a toast with the reader\'s name when someone reads your message.</string>
+    <string name="opt_read_toast_desc">Shows a toast with the reader\'s name when someone reads your message. 1:1 talks only by default; see the group option below.</string>
+    <string name="opt_read_toast_group_label">Read toast in groups</string>
+    <string name="opt_read_toast_group_desc">Also show the read toast in group, room and OpenChat talks. Off by default; read recording continues either way.</string>
     <string name="opt_read_prediction_label">Read prediction</string>
     <string name="opt_read_prediction_desc">Shows in the profile how long this person usually takes to read your messages (average and median).</string>
     <string name="opt_yearly_report_label">Yearly report</string>
