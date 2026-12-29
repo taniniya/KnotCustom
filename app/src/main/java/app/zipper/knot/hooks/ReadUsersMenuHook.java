@@ -202,6 +202,12 @@ public class ReadUsersMenuHook implements BaseHook {
     String msgId = messageId(data);
     String chatId = chatId(data);
     boolean isMyMessage = isMyMessage(data);
+    // Fallbacks for LINE versions whose mapping lacks these fields: resolve from the DB
+    // so the upstream gate still gets real values instead of hiding the entry.
+    if (chatId == null && msgId != null) chatId = LineDBUtils.resolveChatIdByServerId(msgId);
+    if (cfg.menuIsMyMessageField.isEmpty() && msgId != null) {
+      isMyMessage = LineDBUtils.isOwnMessage(msgId);
+    }
     lastMsgId = msgId;
     lastChatId = chatId;
     lastIsMyMessage = isMyMessage;
