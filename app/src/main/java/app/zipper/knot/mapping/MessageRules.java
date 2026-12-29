@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import org.luckypray.dexkit.query.enums.StringMatchType;
 import org.luckypray.dexkit.query.matchers.ClassMatcher;
 import org.luckypray.dexkit.query.matchers.FieldMatcher;
 import org.luckypray.dexkit.query.matchers.MethodMatcher;
@@ -168,6 +169,33 @@ final class MessageRules {
     c.readReceipt.profileAvatarLoaderClass =
         f.clsIn(
             Finder.packageOf(loaderInterface), ClassMatcher.create().addInterface(loaderInterface));
+
+    c.readReceipt.talkServiceFactoryClass =
+        f.classUsing("Use context.getContext(SecondaryQrCodeLoginPermitServiceClient) instead.");
+    c.readReceipt.methodGetTalkServiceClient =
+        f.staticMethodOf(
+            c.readReceipt.talkServiceFactoryClass,
+            "jp.naver.line.android.thrift.client.TalkServiceClient");
+    String readRangeClass = f.classUsing("Required field 'ranges' was not present! Struct: ");
+    c.readReceipt.readRangeChatIdField = f.thriftField(readRangeClass, "chatId");
+    c.readReceipt.readRangeMapField = f.thriftField(readRangeClass, "ranges");
+    String readRangeEntryClass = f.classUsing("TMessageReadRangeEntry(startMessageId:");
+    c.readReceipt.readRangeEntryStartField = f.thriftField(readRangeEntryClass, "startMessageId");
+    c.readReceipt.readRangeEntryEndField = f.thriftField(readRangeEntryClass, "endMessageId");
+    c.readReceipt.syncReasonEnumClass =
+        f.classUsing(
+            ClassMatcher.create()
+                .superClass("java.lang.Enum")
+                .className(Finder.packageOf(readRangeClass) + ".", StringMatchType.StartsWith),
+            "AUTO_REPAIR",
+            "MANUAL_REPAIR",
+            "FULL_SYNC");
+    c.readReceipt.methodGetMessageReadRange =
+        f.methodOf(
+            "jp.naver.line.android.thrift.client.TalkServiceClient",
+            "java.util.List",
+            "java.util.List",
+            c.readReceipt.syncReasonEnumClass);
   }
 
   private static void userAgent(Finder f, LineVersion.Config c) {

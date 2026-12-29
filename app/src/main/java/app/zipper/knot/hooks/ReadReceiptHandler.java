@@ -23,7 +23,6 @@ public class ReadReceiptHandler implements BaseHook {
   private static final String TIME_FMT = "yyyy-MM-dd HH:mm:ss";
   private static final String NOP_CHAT_ID = "KNOT_NOP";
   private static final String UNKNOWN_READER_NAME = "Unknown";
-  private static final int BACKFILL_LIMIT = 50;
 
   private static volatile boolean isBulkReading = false;
   private static final Set<String> pendingManualReads = ConcurrentHashMap.newKeySet();
@@ -350,12 +349,11 @@ public class ReadReceiptHandler implements BaseHook {
         if (lastMsgId <= prevHwm) return;
 
         long lowerBound = prevHwm > 0 ? prevHwm : lastMsgId - 1;
-        // Everyone's messages, so readers of other people's messages are recorded too. The first
-        // read event of a chat fills in its newest messages, so their readers show up at once.
+        // Upstream mechanism (v3.4.0-beta1): only your own messages are recorded here.
+        // Readers of other members' messages are resolved on demand from LINE's DB read
+        // ranges and the server (MessageReadSheet.loadReaders), not stored.
         List<LineDBUtils.MessageRecord> records =
-            prevHwm > 0
-                ? LineDBUtils.fetchMessagesUpTo(chatId, lowerBound, lastMsgId)
-                : LineDBUtils.fetchRecentMessagesUpTo(chatId, lastMsgId, BACKFILL_LIMIT);
+            LineDBUtils.fetchMyMessagesUpTo(chatId, lowerBound, lastMsgId, myMid);
 
         ensureMessageEntries(chat, records);
         int markedMine = markReaderOnMessagesUpTo(chat, chatId, readerMid, readTime, lastMsgId, myMid);

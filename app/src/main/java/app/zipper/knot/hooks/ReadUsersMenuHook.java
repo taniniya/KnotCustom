@@ -38,6 +38,10 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>The item goes in at the front of the list: LINE's popup lays the items out in a fixed grid, so
  * an entry appended at the end can fall outside the visible rows.
+ *
+ * <p>Since the v3.4.0-beta1 base, where the entry appears and how readers are found follow
+ * upstream (MessageReadHistoryHook's gate, MessageReadSheet.loadReaders); only the entry and
+ * the dialog it opens are KnotCustom's UI.
  */
 public class ReadUsersMenuHook implements BaseHook {
 
@@ -80,6 +84,8 @@ public class ReadUsersMenuHook implements BaseHook {
   private static volatile String lastLoggedDecision = "";
   private static volatile String lastMessage = "no menu built yet";
   private static volatile String lastMsgId;
+  private static volatile String lastChatId;
+  private static volatile boolean lastIsMyMessage;
   private static volatile int menuBuilds;
   private static volatile long lastBuildAt;
   private static boolean msgIdNoteLogged;
@@ -194,7 +200,25 @@ public class ReadUsersMenuHook implements BaseHook {
 
     Object data = messageData(chain);
     String msgId = messageId(data);
+    String chatId = chatId(data);
+    boolean isMyMessage = isMyMessage(data);
     lastMsgId = msgId;
+    lastChatId = chatId;
+    lastIsMyMessage = isMyMessage;
+    // Upstream v3.4.0-beta1 decides where read history can be shown: never in Square
+    // (OpenChat), and for another member's message only in group/room chats, where the
+    // DB read ranges cover everyone. The entry itself stays KnotCustom's UI.
+    if (!shouldInject(chatId, msgId, isMyMessage)) {
+      decide(
+          "upstream gate (chat="
+              + chatId
+              + ", mine="
+              + isMyMessage
+              + ", msgId="
+              + msgId
+              + ")");
+      return result;
+    }
     menuBuilds++;
     lastBuildAt = System.currentTimeMillis();
     lastMessage = msgId == null ? "no message id" : "message " + msgId;
@@ -215,6 +239,13 @@ public class ReadUsersMenuHook implements BaseHook {
     // At the front: the popup's grid is full with LINE's own items, and the tail gets cut
     copy.add(0, item);
     return copy;
+  }
+
+  // Mirrors upstream MessageReadHistoryHook.shouldInject (v3.4.0-beta1).
+  private static boolean shouldInject(String chatId, String msgId, boolean isMyMessage) {
+    if (chatId == null || chatId.startsWith("m")) return false;
+    if (!isMyMessage && chatId.startsWith("u")) return false;
+    return msgId != null;
   }
 
   private static Object pickItem(List<Object> current, Object data) {
@@ -414,17 +445,28 @@ public class ReadUsersMenuHook implements BaseHook {
   private static void openViewer(Object[] args) {
     Context context = null;
     String msgId = null;
+    String chatId = null;
+    Boolean isMyMessage = null;
     if (args != null) {
       for (Object arg : args) {
         if (arg instanceof Context) {
           if (context == null) context = (Context) arg;
         } else if (msgId == null) {
-          msgId = messageId(messageData(arg));
+          Object data = messageData(arg);
+          msgId = messageId(data);
+          if (msgId != null) {
+            chatId = chatId(data);
+            isMyMessage = isMyMessage(data);
+          }
         }
       }
     }
     // The menu context the click is handed need not be the one the list was built from
-    if (msgId == null) msgId = lastMsgId;
+    if (msgId == null) {
+      msgId = lastMsgId;
+      chatId = lastChatId;
+      isMyMessage = lastIsMyMessage;
+    }
     if (context == null) context = Knot.currentApplication();
     if (context == null) {
       Knot.log("Knot: read users menu click without a context");
@@ -440,9 +482,11 @@ public class ReadUsersMenuHook implements BaseHook {
       }
       return;
     }
-    String chatId = LineDBUtils.resolveChatIdByServerId(msgId);
-    Knot.log("Knot: read users menu opened for " + msgId + " (chat " + chatId + ")");
-    ReadHistoryViewer.showForMessage(context, chatId, msgId);
+    if (chatId == null) chatId = LineDBUtils.resolveChatIdByServerId(msgId);
+    boolean mine = isMyMessage != null ? isMyMessage : LineDBUtils.isOwnMessage(msgId);
+    Knot.log(
+        "Knot: read users menu opened for " + msgId + " (chat " + chatId + ", mine=" + mine + ")");
+    ReadHistoryViewer.showForMessage(context, chatId, msgId, mine);
   }
 
   private static String describe(Object[] args) {
@@ -472,6 +516,25 @@ public class ReadUsersMenuHook implements BaseHook {
       return holder == null ? null : Reflect.getObjectField(holder, cfg.menuMessageDataField);
     } catch (Throwable t) {
       return null;
+    }
+  }
+
+  private static String chatId(Object data) {
+    if (data == null || cfg.menuMessageChatIdField.isEmpty()) return null;
+    try {
+      Object value = Reflect.getObjectField(data, cfg.menuMessageChatIdField);
+      return value instanceof String && !((String) value).isEmpty() ? (String) value : null;
+    } catch (Throwable t) {
+      return null;
+    }
+  }
+
+  private static boolean isMyMessage(Object data) {
+    if (data == null || cfg.menuIsMyMessageField.isEmpty()) return false;
+    try {
+      return Boolean.TRUE.equals(Reflect.getObjectField(data, cfg.menuIsMyMessageField));
+    } catch (Throwable t) {
+      return false;
     }
   }
 

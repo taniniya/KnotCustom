@@ -1,6 +1,7 @@
 package app.zipper.knot.hooks;
 
 import android.app.Activity;
+import android.app.Application;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.ColorFilter;
@@ -151,13 +152,58 @@ public class SettingsUIInjector implements BaseHook {
         .intercept(this::handleActivityResult);
   }
 
+  // ART AOT (speed-profile) can inline Activity.onResume() into FragmentActivity.onResume(),
+  // bypassing an Xposed hook on Activity.onResume and leaving foregroundActivity null.
+  // ActivityLifecycleCallbacks is dispatched by the inlined body itself, so AOT cannot skip it.
   private void hookHostLifecycle() {
-    Knot.module
-        .hook(Reflect.findMethodExact(Activity.class, "onDestroy"))
-        .intercept(this::onHostDestroy);
-    Knot.module
-        .hook(Reflect.findMethodExact(Activity.class, "onResume"))
-        .intercept(this::onHostResume);
+    Application app = Knot.currentApplication();
+    if (app != null) {
+      registerHostLifecycle(app);
+      return;
+    }
+    // currentApplication() stays null until bindApplication returns, and by then the first
+    // activity launch is already queued, so jump ahead of it
+    new Handler(Looper.getMainLooper())
+        .postAtFrontOfQueue(
+            () -> {
+              Application current = Knot.currentApplication();
+              if (current != null) registerHostLifecycle(current);
+            });
+  }
+
+  private void registerHostLifecycle(Application app) {
+    app.registerActivityLifecycleCallbacks(
+        new Application.ActivityLifecycleCallbacks() {
+          @Override
+          public void onActivityResumed(Activity activity) {
+            foregroundActivity = new WeakReference<>(activity);
+            KnotSettingsDialog.onActivityResumed(activity);
+            QuickLaunchChip.onActivityResumed(activity);
+            PlusPanelIcons.onActivityResumed(activity);
+          }
+
+          @Override
+          public void onActivityDestroyed(Activity activity) {
+            KnotSettingsDialog.onActivityDestroyed(activity);
+            QuickLaunchChip.onActivityDestroyed(activity);
+            PlusPanelIcons.onActivityDestroyed(activity);
+          }
+
+          @Override
+          public void onActivityCreated(Activity activity, Bundle savedInstanceState) {}
+
+          @Override
+          public void onActivityStarted(Activity activity) {}
+
+          @Override
+          public void onActivityPaused(Activity activity) {}
+
+          @Override
+          public void onActivityStopped(Activity activity) {}
+
+          @Override
+          public void onActivitySaveInstanceState(Activity activity, Bundle outState) {}
+        });
   }
 
   private Object onSettingsFragmentViewCreated(XposedInterface.Chain chain) throws Throwable {
@@ -181,23 +227,6 @@ public class SettingsUIInjector implements BaseHook {
     return consumed ? null : chain.proceed();
   }
 
-  private Object onHostDestroy(XposedInterface.Chain chain) throws Throwable {
-    Activity activity = (Activity) chain.getThisObject();
-    KnotSettingsDialog.onActivityDestroyed(activity);
-    QuickLaunchChip.onActivityDestroyed(activity);
-    PlusPanelIcons.onActivityDestroyed(activity);
-    return chain.proceed();
-  }
-
-  private Object onHostResume(XposedInterface.Chain chain) throws Throwable {
-    Activity activity = (Activity) chain.getThisObject();
-    foregroundActivity = new WeakReference<>(activity);
-    KnotSettingsDialog.onActivityResumed(activity);
-    Object result = chain.proceed();
-    QuickLaunchChip.onActivityResumed(activity);
-    PlusPanelIcons.onActivityResumed(activity);
-    return result;
-  }
 
   private Object injectKnotItems(
       XposedInterface.Chain chain,

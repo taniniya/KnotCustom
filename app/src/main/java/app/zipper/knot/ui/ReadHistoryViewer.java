@@ -24,8 +24,15 @@ import app.zipper.knot.utils.ChatJumpUtil;
 import app.zipper.knot.utils.LineDBUtils;
 import app.zipper.knot.utils.LineTheme;
 import app.zipper.knot.utils.ModuleResources;
+import android.os.Handler;
+import android.os.Looper;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -163,13 +170,29 @@ public class ReadHistoryViewer {
   }
 
   // One message on its own: the long-press "Read by" entry of the message menu opens this.
-  public static void showForMessage(Context context, String chatId, String msgId) {
+  // The dialog is KnotCustom's UI; who read the message comes from upstream's mechanism
+  // (MessageReadSheet.loadReaders: stored history for your own messages, LINE DB read
+  // ranges plus a server fetch for other members' messages).
+  public static void showForMessage(
+      Context context, String chatId, String msgId, boolean isMyMessage) {
     try {
       Activity activity = resolveActivity(context);
       if (activity == null || msgId == null) return;
       LineTheme.invalidate();
 
       MessageDetail detail = loadMessageDetail(chatId, msgId);
+      if (detail == null) detail = loadMessageDetailFromDb(chatId, msgId);
+      final String scopeChatId = detail != null ? detail.chatId : chatId;
+      List<ReaderEntry> readers =
+          scopeChatId == null
+              ? Collections.emptyList()
+              : toReaderEntries(
+                  MessageReadSheet.loadReaders(
+                      scopeChatId, msgId, isMyMessage, Collections.emptyList()));
+      if (detail != null) {
+        detail.readers.clear();
+        detail.readers.addAll(readers);
+      }
 
       ScrollView scrollView = new ScrollView(activity);
       LinearLayout container = new LinearLayout(activity);
@@ -186,21 +209,10 @@ public class ReadHistoryViewer {
 
       if (detail != null) container.addView(buildMessagePreview(activity, detail));
 
-      final String scopeChatId = detail != null ? detail.chatId : chatId;
-
-      if (detail == null || detail.readers.isEmpty()) {
-        TextView empty = new TextView(activity);
-        empty.setText(ModuleResources.get(R.string.read_users_empty));
-        empty.setPadding(0, 40, 0, 40);
-        empty.setGravity(Gravity.CENTER);
-        empty.setTextColor(LineTheme.secondaryTextColor(activity));
-        container.addView(empty);
-      } else {
-        for (ReaderEntry reader : detail.readers) {
-          container.addView(buildReaderRow(activity, reader, scopeChatId));
-        }
-        container.addView(buildTrendRow(activity, scopeChatId));
-      }
+      LinearLayout readersBox = new LinearLayout(activity);
+      readersBox.setOrientation(LinearLayout.VERTICAL);
+      container.addView(readersBox);
+      renderReaders(activity, readersBox, readers, scopeChatId);
 
       if (!SettingsStore.get("record_read_history", false)) {
         TextView hint = new TextView(activity);
@@ -226,8 +238,106 @@ public class ReadHistoryViewer {
       AlertDialog dialog = builder.create();
       dialog.show();
       LineTheme.applyDialogColors(dialog, activity);
+      refreshReadersFromServer(activity, dialog, readersBox, scopeChatId, msgId, isMyMessage, readers);
     } catch (Throwable t) {
       Knot.log("Knot: read users viewer error: " + t);
+    }
+  }
+
+  private static void renderReaders(
+      Activity activity, LinearLayout readersBox, List<ReaderEntry> readers, String chatId) {
+    readersBox.removeAllViews();
+    if (readers.isEmpty()) {
+      TextView empty = new TextView(activity);
+      empty.setText(ModuleResources.get(R.string.read_users_empty));
+      empty.setPadding(0, 40, 0, 40);
+      empty.setGravity(Gravity.CENTER);
+      empty.setTextColor(LineTheme.secondaryTextColor(activity));
+      readersBox.addView(empty);
+    } else {
+      for (ReaderEntry reader : readers) {
+        readersBox.addView(buildReaderRow(activity, reader, chatId));
+      }
+      readersBox.addView(buildTrendRow(activity, chatId));
+    }
+  }
+
+  private static List<ReaderEntry> toReaderEntries(List<MessageReadSheet.ReaderRow> rows) {
+    List<ReaderEntry> readers = new ArrayList<>(rows.size());
+    for (MessageReadSheet.ReaderRow row : rows) {
+      String time =
+          row.displayTime != null && !row.displayTime.isEmpty() ? row.displayTime : row.rawTime;
+      readers.add(new ReaderEntry(row.mid, row.name, time == null ? "" : time));
+    }
+    return readers;
+  }
+
+  // Same server refresh upstream's sheet does: reader ranges the local DB has not caught
+  // up with yet are fetched, and the list is redrawn if they add anyone.
+  private static void refreshReadersFromServer(
+      Activity activity,
+      AlertDialog dialog,
+      LinearLayout readersBox,
+      String chatId,
+      String msgId,
+      boolean isMyMessage,
+      List<ReaderEntry> initialReaders) {
+    if (chatId == null) return;
+    long msgIdLong;
+    try {
+      msgIdLong = Long.parseLong(msgId);
+    } catch (NumberFormatException e) {
+      return;
+    }
+    if (msgIdLong <= 0) return;
+    Set<String> initialMids = new HashSet<>();
+    for (ReaderEntry reader : initialReaders) initialMids.add(reader.mid);
+    Handler mainHandler = new Handler(Looper.getMainLooper());
+    Thread thread =
+        new Thread(
+            () -> {
+              List<String> serverMids =
+                  LineDBUtils.fetchServerMessageReaderMids(chatId, msgIdLong);
+              if (serverMids.isEmpty()) return;
+              List<ReaderEntry> updated =
+                  toReaderEntries(
+                      MessageReadSheet.loadReaders(chatId, msgId, isMyMessage, serverMids));
+              Set<String> updatedMids = new HashSet<>();
+              for (ReaderEntry reader : updated) updatedMids.add(reader.mid);
+              if (updatedMids.equals(initialMids)) return;
+              mainHandler.post(
+                  () -> {
+                    if (dialog.isShowing()) {
+                      renderReaders(activity, readersBox, updated, chatId);
+                    }
+                  });
+            },
+            "Knot-ReadRange");
+    thread.setDaemon(true);
+    thread.start();
+  }
+
+  // Preview for a message with no stored entry (another member's message): text, sender
+  // and time straight from LINE's DB.
+  private static MessageDetail loadMessageDetailFromDb(String chatId, String msgId) {
+    if (chatId == null) return null;
+    try {
+      String text = LineDBUtils.resolveMessageContent(msgId);
+      String senderMid = LineDBUtils.resolveMessageSenderMid(chatId, msgId);
+      String senderName = senderMid == null ? "" : LineDBUtils.resolveMemberName(senderMid);
+      long created = LineDBUtils.resolveMessageCreatedTime(msgId);
+      String time =
+          created > 0
+              ? new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+                  .format(new Date(created))
+              : "";
+      if ((text == null || text.isEmpty()) && (senderName == null || senderName.isEmpty())) {
+        return null;
+      }
+      return new MessageDetail(chatId, text == null ? "" : text, senderName, time);
+    } catch (Throwable t) {
+      Knot.log("Knot: read users preview from DB failed: " + t);
+      return null;
     }
   }
 
@@ -493,7 +603,8 @@ public class ReadHistoryViewer {
     // Long-press a card to see just that message's readers
     card.setOnLongClickListener(
         v -> {
-          showForMessage(activity, entry.chatId, entry.msgId);
+          showForMessage(
+              activity, entry.chatId, entry.msgId, LineDBUtils.isOwnMessage(entry.msgId));
           return true;
         });
 
